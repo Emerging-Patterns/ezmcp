@@ -40,10 +40,10 @@ def args(text: String) -> Value.Json:
 def rest(+url: String, +ver: String, tool: String, input: String) -> IO(Unit):
   do IO<Unit>:
     +told : Bool <- Mcp.client.tell(url, ver, timeout(), Mcp.client.initialized())
-    _a : Unit <- IO.print("initialized accepted: " ++ Bool.show(told))
+    IO.print("initialized accepted: " ++ Bool.show(told))
     listed : Rpc.Reply <- Mcp.client.ask(url, ver, timeout(),
       Mcp.client.tools(Json.num("2")))
-    _b : Unit <- IO.print(shown(listed))
+    IO.print(shown(listed))
     called : Rpc.Reply <- Mcp.client.ask(url, ver, timeout(),
       Mcp.client.call(Json.num("3"), tool, args(input)))
     IO.print(shown(called))
@@ -53,7 +53,7 @@ def session(+url: String, tool: String, input: String) -> IO(Unit):
   do IO<Unit>:
     +init : Rpc.Reply <- Mcp.client.ask(url, "", timeout(),
       Mcp.client.initialize(Json.num("1"), "ezmcp-client", "0.1.0"))
-    _a : Unit <- IO.print(shown(init))
+    IO.print(shown(init))
     rest(url, version(init), tool, input)
 
 # the session the arguments name
