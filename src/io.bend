@@ -50,10 +50,10 @@
 import Base
 import ezjson@1.5.0.0/main.bend as Json
 import ezjson@1.5.0.0/src/value.bend as Value
-import ezhttp@0.26.0.0/main.bend as Ez
-import ezhttp@0.26.0.0/src/http.bend as Http
-import ezhttp@0.26.0.0/src/client.bend as EzClient
-import ezhttp@0.26.0.0/src/server.bend as EzServer
+import ezhttp@0.29.0.0/main.bend as Ez
+import ezhttp@0.29.0.0/src/http.bend as Http
+import ezhttp@0.29.0.0/src/client.bend as EzClient
+import ezhttp@0.29.0.0/src/server.bend as EzServer
 import ./rpc.bend as Rpc
 import ./server.bend as Server
 import ./web.bend as Web
