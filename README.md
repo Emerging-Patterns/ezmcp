@@ -12,15 +12,18 @@ and a client that speaks streamable HTTP.
 With [Bend](https://github.com/bendlang/bend) alone there is nothing to
 install: import ezmcp by its hub name and version, and `bend` fetches it from
 [the hub](https://hub.bend-lang.com) into `~/.bend/lib` on the first run.
-ezmcp is built and checked on Bend 2.0.38.
+ezmcp is built and checked on the Bend [flake.nix](flake.nix) pins.
 
+<!-- x-release-please-start-version -->
 ```
-import ezmcp@0.1.0.0/main.bend as Mcp
+import ezmcp@0.6.0.0/main.bend as Mcp
 ```
+<!-- x-release-please-end -->
 
-`ezmcp@0.1.0.0` is ezmcp v0.1.0 and resolves to
-`0xe8a45a5d2dbc02504d10df4cabf172ea`; to pin by content, import
-`0xe8a45a5d2dbc02504d10df4cabf172ea/main.bend` instead.
+<!-- x-release-please-start-version -->
+To pin it by content instead, import `0x<hash>/main.bend`, with the hash
+<https://hub.bend-lang.com/name/ezmcp@0.6.0.0> answers with.
+<!-- x-release-please-end -->
 
 Or with [ez](https://github.com/Emerging-Patterns/ez), which records the
 package in `ez.toml` (`ez init` makes one):
@@ -30,14 +33,12 @@ ez add Emerging-Patterns/ezmcp
 ```
 
 Tool arguments and results are [ezjson](https://github.com/Emerging-Patterns/ezjson)
-values. Build them with the ezjson ezmcp is locked to, so the two agree on
-the type: `import ezjson@1.2.0.0/main.bend as Ezjson` (`ez add ezjson@1.2.0.0`).
+values. Build them with the ezjson ezmcp uses, so the two agree on the type.
 
-ezmcp imports its dependencies by hub name: `ezjson@1.2.0.0`
-(`0xa81e161008ecc2f297c0a3065cb9b188`) and `ezhttp@0.23.0.0`
-(`0x7367809738fddd234b8d2bed772ad2cf`). A project that uses ezhttp too shares
+ezmcp imports its dependencies, ezjson and ezhttp, by hub name, at the
+versions [ez.toml](ez.toml) names. A project that uses ezhttp too shares
 one copy with ezmcp only when it imports the same release
-(`ez add ezhttp@0.23.0.0`); any other release is a second package in its lock
+(`ez add` with that name and version); any other release is a second package in its lock
 and its binary, and ezmcp's server runs on the one ezmcp names. ez has no
 override or version range that redirects a dependency's import, so the way to
 one copy is to keep the two releases equal.
@@ -56,13 +57,15 @@ way too. ezmcp answers `initialize`, `ping` and `tools/list` itself, refuses
 an unknown tool or arguments that are not an object, and calls the runner
 only for a tool the table names.
 
+<!-- x-release-please-start-version -->
 ```
 import Base
-import ezjson@1.2.0.0/main.bend as Json
-import ezjson@1.2.0.0/src/value.bend as Value
-import ezmcp@0.1.0.0/main.bend as Mcp
-import ezmcp@0.1.0.0/src/rpc.bend as Rpc
-import ezmcp@0.1.0.0/src/server.bend as Server
+import ezmcp@0.6.0.0/main.bend as Mcp
+import ezmcp@0.6.0.0/src/rpc.bend as Rpc
+import ezmcp@0.6.0.0/src/server.bend as Server
+# x-release-please-end
+import ezjson@1.5.0.0/main.bend as Json
+import ezjson@1.5.0.0/src/value.bend as Value
 
 def srv() -> Server.Server:
   Mcp.server("greeter", "0.1.0", "", [
