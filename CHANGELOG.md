@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.6.0...v0.7.0) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** ezhttp 0.30.0, so a server cannot add a request to the client's ([#36](https://github.com/Emerging-Patterns/ezmcp/issues/36)) ([d9aad1c](https://github.com/Emerging-Patterns/ezmcp/commit/d9aad1c73e1724198b59f12e34188ee1a0bdff47))
+
 ## [0.6.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.5.0...v0.6.0) (2026-12-26)
 
 
