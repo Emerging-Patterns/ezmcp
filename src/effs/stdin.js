@@ -1,7 +1,9 @@
 // ezmcp.stdin: the JS lane's twin of stdin.c, and the same answer: up to
 // `max` bytes from file descriptor 0 as one read returns them, empty at the
 // end of input, or the errno.
-
+// The braces keep the function names to this file, so in a program that holds
+// two versions of this package neither copy's takes the place of the other's.
+{
 function ezmcp_stdin(max) {
   const sys = io_sys();
   const len = Math.min(max, 2147483647);
@@ -11,3 +13,4 @@ function ezmcp_stdin(max) {
 }
 
 io_eff(CID(ezmcp.stdin), ezmcp_stdin);
+}
