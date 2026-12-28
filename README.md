@@ -212,7 +212,10 @@ args)` says what is wrong with the arguments (refuse with
 `refuse.params`), and `openapi.call(op, args)` is
 `Send{method, target, headers, body}`, the target being the path and query
 to append to the API's base URL, or `Unfilled{path}` when a path parameter
-has no argument. Send it with ezhttp. The table and the requests follow
+has no argument. Send it with ezhttp, which does not send a request whose
+target or header values would add a line to it (a header argument with a line
+break in it, say) and answers `Err` with the reason. The table and the
+requests follow
 openapi-mcp-generator 4, so a server built on them answers like the
 adapters it generates. `openapi.renamed(op, name)` renames a tool, for a
 client that limits names.
@@ -234,7 +237,10 @@ reply, whether the server answers JSON or an event stream, as
 `Rpc.Got{id, result}`, `Rpc.Refused{id, code, message}` or `Rpc.Unread{why}`
 (import `src/rpc.bend` for the constructors). `client.tell` POSTs a
 notification. Pass the revision `client.version(result)` reads from the
-initialize result as `version` from then on. `client.initialize`,
+initialize result as `version` from then on. When that text could not stand
+as a header value (it holds a CR, LF or NUL), nothing is sent: `client.ask`
+gives `Rpc.Unread` with the reason and `client.tell` gives `False`.
+`client.initialize`,
 `client.initialized()`, `client.tools(id)` and `client.call(id, name, args)`
 build the messages. The client has no sessions, so it talks to stateless
 servers.
