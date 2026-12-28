@@ -36,6 +36,32 @@
           };
 
           checks = {
+            # A program may hold two versions of this package, when one of its
+            # dependencies imports another version than it does. Both copies
+            # of the foreign C are then in one file, and have to compile there.
+            two-copies = pkgs.runCommand "ezmcp-two-copies" {
+              nativeBuildInputs = [ bend pkgs.llvmPackages_19.clang ];
+              BEND_LIB = ez.bendLib ./ez.lock.toml;
+              BEND_NO_TELEMETRY = "1";
+            } ''
+              export HOME=$TMPDIR
+              for copy in one two; do mkdir $copy; cp -r ${self}/src $copy/src; done
+              cat > main.bend <<'EOF'
+              import Base
+              import ./one/src/io.bend as One
+              import ./two/src/io.bend as Two
+
+              def main() -> IO(Unit):
+                do IO<Unit>:
+                  a : Result<&1, &1, U32 & String, List<&2, U32>> <- One.ezmcp.stdin(1)
+                  b : Result<&1, &1, U32 & String, List<&2, U32>> <- Two.ezmcp.stdin(1)
+                  IO.print("both")
+              EOF
+              bend main.bend -o main.c
+              test "$(grep -c '^  io_eff(CID_\(one\|two\)_' main.c)" = 2
+              clang -std=c11 -fsyntax-only -Wno-unused-command-line-argument main.c
+              touch $out
+            '';
             proofs = ez.mkProofs { ez = ezBin; src = self; };
             # examples/demo on the C lane, over stdio and over HTTP on loopback:
             # initialize, notifications/initialized, tools/list, tools/call (a
