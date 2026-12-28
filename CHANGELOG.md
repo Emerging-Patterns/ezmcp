@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.8.0...v0.9.0) (2026-12-28)
+
+
+### Bug Fixes
+
+* a program can hold two versions of ezmcp ([#41](https://github.com/Emerging-Patterns/ezmcp/issues/41)) ([1cd8acd](https://github.com/Emerging-Patterns/ezmcp/commit/1cd8acdbc5c3836d29bf46f98dbd1455b1fc9011))
+
 ## [0.8.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.7.0...v0.8.0) (2026-12-28)
 
 
