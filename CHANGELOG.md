@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.7.0...v0.8.0) (2026-12-28)
+
+
+### Features
+
+* **deps:** ezhttp 0.32.0, so a client reaches servers by IPv6 address ([#38](https://github.com/Emerging-Patterns/ezmcp/issues/38)) ([f934caf](https://github.com/Emerging-Patterns/ezmcp/commit/f934caf1c1b84ec8c925d093f8c835b86d760ee6))
+
 ## [0.7.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.6.0...v0.7.0) (2026-12-28)
 
 
