@@ -27,6 +27,7 @@ import ./proofs/KnownToolCallsRun.bend as PKnownToolCallsRun
 import ./proofs/LinesDecodedAsUtf8.bend as PLinesDecodedAsUtf8
 import ./proofs/LinesSplitAtNewlines.bend as PLinesSplitAtNewlines
 import ./proofs/LocalRefsResolved.bend as PLocalRefsResolved
+import ./proofs/LostReferencesTold.bend as PLostReferencesTold
 import ./proofs/MessagesAreJsonrpc2.bend as PMessagesAreJsonrpc2
 import ./proofs/MessagesWrittenAsLines.bend as PMessagesWrittenAsLines
 import ./proofs/NotificationsAnswered202.bend as PNotificationsAnswered202

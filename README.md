@@ -208,7 +208,9 @@ one made from the method and path when there is none, `PostPets` for
 can be called) and described by its description or
 summary; its input schema has a property for each path, query and header
 parameter and a `requestBody` property for a JSON or text body, with
-local references (`#/...`) followed. In the runner, `openapi.check(op,
+local references (`#/...`) followed. When a reference to a parameter or a
+body leads nowhere, or to another document, the tool has no argument for it
+and its description ends by saying so. In the runner, `openapi.check(op,
 args)` says what is wrong with the arguments (refuse with
 `refuse.params`), and `openapi.call(op, args)` is
 `Send{method, target, headers, body}`, the target being the path and query

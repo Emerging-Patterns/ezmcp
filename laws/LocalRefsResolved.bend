@@ -2,17 +2,22 @@
 # identifier. This MUST be in the form of a URI"; description "A description
 # which by default SHOULD override that of the referenced component"; RFC
 # 6901 §4: "first transforming any occurrence of the sequence '~1' to '/',
-# and then transforming any occurrence of the sequence '~0' to '~'". In a
-# Path Item's and an operation's parameters and in a request body, an object
-# whose `$ref` is a local reference (`#/` and a JSON Pointer, each token
-# decoded) that resolves is its target, the target's own references followed
-# in turn, with the object's other members first and the target's members
-# they do not name after them; a reference to one being followed (a cycle)
-# is `{"type": "object"}`; a reference that is not local or does not resolve
-# leaves the object as it is
+# and then transforming any occurrence of the sequence '~0' to '~'", and an
+# array's item is named by its "zero-based index", digits "without leading
+# zeros"; §6: a pointer in a URI fragment has its percent-encoded characters
+# decoded first. In a Path Item's and an operation's parameters and in a
+# request body, an object whose `$ref` is a local reference (`#/` and a JSON
+# Pointer, percent-decoded as ezhttp's `Qs.unquote` does, then split and each
+# token decoded) that resolves is its target, the target's own references
+# followed in turn, with the object's other members first and the target's
+# members they do not name after them; a reference to one being followed (a
+# cycle) is `{"type": "object"}`; a reference that is not local or does not
+# resolve leaves the object as it is (laws/LostReferencesTold.bend says what
+# a tool then shows)
 import Base
 import ezjson@1.5.0.0/main.bend as Json
 import ezjson@1.5.0.0/src/value.bend as Value
+import ezhttp@0.33.0.0/src/qs.bend as Qs
 import ../src/openapi.bend as Openapi
 
 # LAW: `~1` is `/`
@@ -27,13 +32,13 @@ law oas_token_tilde:
   {Openapi.token(SCon{'~', SCon{'0', rest}}) == SCon{'~', Openapi.token(rest)}
     : String}
 
-# LAW: a local reference is walked from the document
+# LAW: a local reference, percent-decoded, is walked from the document
 law oas_resolve_local:
   for +doc: Value.Json
   for +ref: String
   for e: {String.starts_with(ref, "#/") == True{} : Bool}
   {Openapi.resolve(doc, ref)
-    == Openapi.walk(String.split(String.drop(ref, 2n), '/'), doc)
+    == Openapi.walk(String.split(Qs.unquote(String.drop(ref, 2n)), '/'), doc)
     : Maybe<&2, Value.Json>}
 
 # LAW: any other resolves to nothing
@@ -48,13 +53,74 @@ law oas_walk_done:
   for +val: Value.Json
   {Openapi.walk([], val) == Some{val} : Maybe<&2, Value.Json>}
 
-# LAW: a token the value has no member of resolves to nothing
+# LAW: a token that names something goes on from there
+law oas_walk_step:
+  for +tok: String
+  for rest: List<&2, String>
+  for +val: Value.Json
+  for +next: Value.Json
+  for e: {Openapi.step(val, Openapi.token(tok)) == Some{next}
+    : Maybe<&2, Value.Json>}
+  {Openapi.walk(tok <> rest, val) == Openapi.walk(rest, next)
+    : Maybe<&2, Value.Json>}
+
+# LAW: a token that names nothing resolves to nothing
 law oas_walk_miss:
   for +tok: String
   for rest: List<&2, String>
   for +val: Value.Json
-  for e: {Json.has(val, Openapi.token(tok)) == False{} : Bool}
+  for e: {Openapi.step(val, Openapi.token(tok)) == None{}
+    : Maybe<&2, Value.Json>}
   {Openapi.walk(tok <> rest, val) == None{} : Maybe<&2, Value.Json>}
+
+# LAW: a token names the member of its name
+law oas_step_member:
+  for +val: Value.Json
+  for +key: String
+  for ea: {Json.is_arr(val) == False{} : Bool}
+  for eh: {Json.has(val, key) == True{} : Bool}
+  {Openapi.step(val, key) == Some{Json.get(val, key)} : Maybe<&2, Value.Json>}
+
+# LAW: and nothing when there is none
+law oas_step_missing:
+  for +val: Value.Json
+  for +key: String
+  for ea: {Json.is_arr(val) == False{} : Bool}
+  for eh: {Json.has(val, key) == False{} : Bool}
+  {Openapi.step(val, key) == None{} : Maybe<&2, Value.Json>}
+
+# LAW: in an array it names an item by its index, counted from 0
+law oas_step_item:
+  for +val: Value.Json
+  for +key: String
+  for e: {Json.is_arr(val) == True{} : Bool}
+  {Openapi.step(val, key) == Openapi.nth(Json.items(val), 0n, key)
+    : Maybe<&2, Value.Json>}
+
+# LAW: which is the item whose number the token is
+law oas_nth_hit:
+  for one: Value.Json
+  for +rest: List<&2, Value.Json>
+  for +n: Nat
+  for +key: String
+  for e: {String.eq(Nat.show(n), key) == True{} : Bool}
+  {Openapi.nth(one <> rest, n, key) == Some{one} : Maybe<&2, Value.Json>}
+
+# LAW: else it is after that one
+law oas_nth_next:
+  for one: Value.Json
+  for +rest: List<&2, Value.Json>
+  for +n: Nat
+  for +key: String
+  for e: {String.eq(Nat.show(n), key) == False{} : Bool}
+  {Openapi.nth(one <> rest, n, key) == Openapi.nth(rest, 1n+n, key)
+    : Maybe<&2, Value.Json>}
+
+# LAW: and past the last item there is none
+law oas_nth_end:
+  for +n: Nat
+  for +key: String
+  {Openapi.nth([], n, key) == None{} : Maybe<&2, Value.Json>}
 
 # LAW: a reference with no other members is its target
 law oas_merge_bare:

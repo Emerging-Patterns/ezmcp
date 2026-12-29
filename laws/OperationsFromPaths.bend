@@ -52,8 +52,7 @@ law oas_paths:
   for +doc: Value.Json
   {Openapi.paths((path, it) <> rest, doc)
     == List.append(&2, Openapi.Op, Openapi.item(Openapi.methods(), doc, path,
-      it, Json.items(Openapi.dereferenced(doc, Json.get(it, "parameters")))),
-      Openapi.paths(rest, doc)) : List<&2, Openapi.Op>}
+      it, Openapi.parameters(doc, it)), Openapi.paths(rest, doc)) : List<&2, Openapi.Op>}
 
 # LAW: the methods are get, put, post, delete, options, head, patch and
 # trace, in that order

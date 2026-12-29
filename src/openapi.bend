@@ -239,36 +239,78 @@ def token.go(cs: String) -> String:
 def token(text: String) -> String:
   token.go(text)
 
-def walk.at(
+def nth.at(
   hit: Bool,
-  next: Value.Json,
-  more: Value.Json -> Maybe<&2, Value.Json>
+  one: Value.Json,
+  more: Unit -> Maybe<&2, Value.Json>
 ) -> Maybe<&2, Value.Json>:
   match hit:
     case True{}:
-      more(next)
+      Some{one}
+    case False{}:
+      more(Unit{})
+
+# the item whose index is written `key`, the first one's being `n`: in
+# digits with no leading zero, as `Nat.show` writes it (RFC 6901 §4)
+def nth(
+  items: List<&2, Value.Json>,
+  +n: Nat,
+  +key: String
+) -> Maybe<&2, Value.Json>:
+  match items:
+    case []:
+      None{}
+    case one <> +rest:
+      nth.at(String.eq(Nat.show(n), key), one, _u => nth(rest, 1n+n, key))
+
+def member.at(has: Bool, val: Value.Json) -> Maybe<&2, Value.Json>:
+  match has:
+    case True{}:
+      Some{val}
     case False{}:
       None{}
 
-# the value at a pointer's tokens, each a member name, or none when a member
-# is missing
+def step.at(array: Bool, +val: Value.Json, +key: String) -> Maybe<&2, Value.Json>:
+  match array:
+    case True{}:
+      nth(Json.items(val), 0n, key)
+    case False{}:
+      member.at(Json.has(val, key), Json.get(val, key))
+
+# what a decoded pointer token names in a value: an array's item by its
+# index, else an object's member by its name
+def step(+val: Value.Json, +key: String) -> Maybe<&2, Value.Json>:
+  step.at(Json.is_arr(val), val, key)
+
+def walk.on(
+  next: Maybe<&2, Value.Json>,
+  more: Value.Json -> Maybe<&2, Value.Json>
+) -> Maybe<&2, Value.Json>:
+  match next:
+    case None{}:
+      None{}
+    case Some{got}:
+      more(got)
+
+# the value at a pointer's tokens, each a `step` from the last, or none
+# when a token names nothing
 def walk(toks: List<&2, String>, +val: Value.Json) -> Maybe<&2, Value.Json>:
   match toks:
     case []:
       Some{val}
     case tok <> rest:
-      +key = token(tok)
-      walk.at(Json.has(val, key), Json.get(val, key), got => walk(rest, got))
+      walk.on(step(val, token(tok)), got => walk(rest, got))
 
 def resolve.at(local: Bool, +doc: Value.Json, ref: String) -> Maybe<&2, Value.Json>:
   match local:
     case True{}:
-      walk(String.split(String.drop(ref, 2n), '/'), doc)
+      walk(String.split(Qs.unquote(String.drop(ref, 2n)), '/'), doc)
     case False{}:
       None{}
 
-# what a local reference (`#/` and a JSON Pointer) points to in the
-# document; none for a reference that is not local or points to nothing
+# what a local reference (`#/` and a JSON Pointer, percent-encoded as a URI's
+# fragment is) points to in the document; none for a reference that is not
+# local or points to nothing
 def resolve(+doc: Value.Json, +ref: String) -> Maybe<&2, Value.Json>:
   resolve.at(String.starts_with(ref, "#/"), doc, ref)
 
@@ -400,6 +442,58 @@ def depth() -> Nat:
 # a value of the document with its local references followed
 def dereferenced(+doc: Value.Json, val: Value.Json) -> Value.Json:
   deref(depth(), val, doc, [])
+
+# whether a Parameter Object has a name: a non-empty string
+def has_name(val: Value.Json) -> Bool:
+  Maybe.is_some(&2, String, full(Json.as_str(Json.get(val, "name"))))
+
+def kept.at(ok: Bool, raw: Value.Json, got: Value.Json) -> Value.Json:
+  match ok:
+    case True{}:
+      got
+    case False{}:
+      raw
+
+# parameters with their references followed, each that then has no name
+# as it was
+def kept(
+  raws: List<&2, Value.Json>,
+  gots: List<&2, Value.Json>
+) -> List<&2, Value.Json>:
+  match raws gots:
+    case Nil{} all:
+      all
+    case Con{_raw, _rest} Nil{}:
+      []
+    case Con{raw, rest} Con{+got, more}:
+      kept.at(has_name(got), raw, got) <> kept(rest, more)
+
+# the parameters of a Path Item or an operation, their references followed;
+# a reference that leads to no parameter stays, for `lost`
+def parameters(+doc: Value.Json, +holder: Value.Json) -> List<&2, Value.Json>:
+  +raw = Json.get(holder, "parameters")
+  kept(Json.items(raw), Json.items(dereferenced(doc, raw)))
+
+def lost.one(found: Bool, ref: Maybe<&2, String>) -> List<&2, String>:
+  match found ref:
+    case False{} Some{got}:
+      [got]
+    case _found _ref:
+      []
+
+# the references of the parameters that have no name but a `$ref`
+def lost(ps: List<&2, Value.Json>) -> List<&2, String>:
+  match ps:
+    case []:
+      []
+    case +one <> rest:
+      List.append(&2, String, lost.one(has_name(one), Json.as_str(Json.get(one,
+        "$ref"))), lost(rest))
+
+# a request body's reference when what it leads to, `rb`, has no content
+def lost.body(raw: Value.Json, rb: Value.Json) -> List<&2, String>:
+  lost.one(Json.is_obj(Json.get(rb, "content")), Json.as_str(Json.get(raw,
+    "$ref")))
 
 # --- schemas (Schema Object) ---
 
@@ -737,6 +831,17 @@ def describe(
   Maybe.default(&2, String, first(full(desc), full(summary)),
     "Executes " ++ String.to_upper(method) ++ " " ++ path)
 
+# a tool's description and, when there are any, the references that lead to
+# no parameter or body, so that what is not in the input is not missing in
+# silence
+def noted(text: String, refs: List<&2, String>) -> String:
+  match refs:
+    case []:
+      text
+    case one <> rest:
+      text ++ "\n\nMissing from the input: the OpenAPI document has no "
+        ++ "parameter or body at " ++ String.join(one <> rest, ", ")
+
 # --- parameters (Parameter Object) ---
 
 # whether two Parameter Objects are one parameter: the same name and the
@@ -997,16 +1102,19 @@ def op(
   +doc: Value.Json,
   +path: String,
   +method: String,
-  ips: List<&2, Value.Json>,
+  +ips: List<&2, Value.Json>,
   +oper: Value.Json
 ) -> Op:
-  +ps = params.merge(Json.items(dereferenced(doc,
-    Json.get(oper, "parameters"))), ips)
-  +rb = dereferenced(doc, Json.get(oper, "requestBody"))
+  +own = parameters(doc, oper)
+  +ps = params.merge(own, ips)
+  +body = Json.get(oper, "requestBody")
+  +rb = dereferenced(doc, body)
   +mt = media.of(rb, Json.is_obj(rb))
   Op{name.of(Json.as_str(Json.get(oper, "operationId")), method, path),
-    describe(Json.as_str(Json.get(oper, "description")),
+    noted(describe(Json.as_str(Json.get(oper, "description")),
       Json.as_str(Json.get(oper, "summary")), method, path),
+      List.append(&2, String, lost(ips), List.append(&2, String, lost(own),
+        lost.body(body, rb)))),
     input.of(input.body(rb, mt, input.params(ps, In{[], []}))),
     String.to_upper(method), path, params.of(ps), mt}
 
@@ -1049,8 +1157,7 @@ def paths(ps: List<&2, Mem()>, +doc: Value.Json) -> List<&2, Op>:
     case []:
       []
     case (+path, +it) <> rest:
-      List.append(&2, Op, item(methods(), doc, path, it,
-        Json.items(dereferenced(doc, Json.get(it, "parameters")))),
+      List.append(&2, Op, item(methods(), doc, path, it, parameters(doc, it)),
         paths(rest, doc))
 
 # an operation's tool name

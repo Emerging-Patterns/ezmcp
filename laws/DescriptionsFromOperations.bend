@@ -2,7 +2,8 @@
 # operation does", description "A verbose explanation of the operation
 # behavior". A tool's description is the operation's `description` when that
 # is a non-empty string, else its `summary` when that is, else `Executes
-# <METHOD> <path>`, the method in upper case (openapi-mcp-generator's)
+# <METHOD> <path>`, the method in upper case (openapi-mcp-generator's); the
+# references that lead nowhere follow it (laws/LostReferencesTold.bend)
 import Base
 import ../src/openapi.bend as Openapi
 
