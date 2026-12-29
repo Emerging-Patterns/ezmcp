@@ -309,8 +309,9 @@ def http.serve_from(
 
 # every operation of an OpenAPI document (a JSON value), in the order of
 # its paths, each path's in the order get, put, post, delete, options,
-# head, patch, trace; its local references (`#/...`) followed, and no two
-# with one name
+# head, patch, trace; its local references (`#/...`) followed, one that
+# leads to no parameter or body named in the tool's description, and no two
+# operations with one name
 def openapi.ops(doc: Value.Json) -> List<&2, Openapi.Op>:
   Openapi.ops(doc)
 

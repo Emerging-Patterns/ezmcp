@@ -95,6 +95,7 @@ import ./laws/KnownToolCallsRun.bend as KnownToolCallsRun
 import ./laws/LinesDecodedAsUtf8.bend as LinesDecodedAsUtf8
 import ./laws/LinesSplitAtNewlines.bend as LinesSplitAtNewlines
 import ./laws/LocalRefsResolved.bend as LocalRefsResolved
+import ./laws/LostReferencesTold.bend as LostReferencesTold
 import ./laws/MessagesAreJsonrpc2.bend as MessagesAreJsonrpc2
 import ./laws/MessagesWrittenAsLines.bend as MessagesWrittenAsLines
 import ./laws/NotificationsAnswered202.bend as NotificationsAnswered202
