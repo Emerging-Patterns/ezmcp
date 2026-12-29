@@ -17,7 +17,7 @@
 import Base
 import ezjson@1.5.0.0/main.bend as Json
 import ezjson@1.5.0.0/src/value.bend as Value
-import ezhttp@0.33.0.0/src/qs.bend as Qs
+import ezhttp@0.34.0.0/src/qs.bend as Qs
 import ../src/openapi.bend as Openapi
 
 # LAW: `~1` is `/`
