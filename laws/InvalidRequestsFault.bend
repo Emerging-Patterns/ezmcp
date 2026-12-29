@@ -1,12 +1,12 @@
-# JSON-RPC §5.1: -32600 Invalid Request, "The JSON sent is not a valid
-# Request object"; the 2025-06-18 changelog: "Remove support for JSON-RPC
-# batching". A value that is not an object (an array, which is a batch,
-# included) is an invalid request with a null id; under a revision that
-# receives no batches (2025-06-18, 2025-11-25) an array is therefore one
-# invalid request, and leaves the revision as it was; an object with no
-# method that is not a response is an invalid request; a server's act on any
-# invalid request is a fault whose reply is error -32600 with the reason as
-# its message and the message's id when valid, else null
+# JSON-RPC §5.1: -32600 Invalid Request, "The JSON sent is not a valid Request
+# object"; the 2025-06-18 changelog: "Remove support for JSON-RPC batching". A
+# value that is not an object (an array, which is a batch, included) is an
+# invalid request with a null id; under a revision that receives no batches
+# (2025-06-18, 2025-11-25) an array is therefore one invalid request, and
+# leaves the revision as it was; an object with no method that is not a
+# response (laws/ResponsesGetNoReply.bend) is an invalid request; a server's
+# act on any invalid request is a fault whose reply is error -32600 with the
+# reason as its message and the message's id when valid, else null
 import Base
 import ezjson@1.5.0.0/main.bend as Json
 import ezjson@1.5.0.0/src/value.bend as Value
@@ -54,7 +54,7 @@ law no_method_junk:
   for params: Value.Json
   for r: Bool
   for e: Bool
-  for none: {Bool.and(Bool.and(has_id, ok), Rpc.one(r, e)) == False{} : Bool}
+  for none: {Rpc.is.answer(has_id, ok, id, r, e) == False{} : Bool}
   {Rpc.decide(Rpc.Head{True{}, True{}, has_id, ok, id, None{}, params, r, e})
     == Rpc.Junk{Rpc.head.id(has_id, ok, id), "Invalid Request: no method"}
     : Rpc.Msg}

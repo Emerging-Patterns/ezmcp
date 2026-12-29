@@ -147,8 +147,31 @@ def one(lead: Bool, byte: Bool) -> Bool:
     case x y:
       False{}
 
-# a message with no method: a response when it has a valid id and exactly
-# one of result and error
+def is.null(val: Value.Json) -> Bool:
+  match val:
+    case Value.JNull{}:
+      True{}
+    case other:
+      False{}
+
+# whether a message has no id: none, or null
+def no.id(has_id: Bool, id: Value.Json) -> Bool:
+  Bool.or(Bool.not(has_id), is.null(id))
+
+# whether a message with no method is a response: exactly one of result and
+# error, and a valid id; an error may have none, for a message whose id its
+# sender could not read
+def is.answer(
+  +has_id: Bool,
+  +id_ok: Bool,
+  id: Value.Json,
+  +has_result: Bool,
+  +has_error: Bool
+) -> Bool:
+  Bool.and(one(has_result, has_error), Bool.pick(Bool, has_error,
+    Bool.or(id_ok, no.id(has_id, id)), Bool.and(has_id, id_ok)))
+
+# a message with no method: a response, or an invalid request
 def decide.answer(
   +has_id: Bool,
   +id_ok: Bool,
@@ -156,8 +179,7 @@ def decide.answer(
   has_result: Bool,
   has_error: Bool
 ) -> Msg:
-  Bool.pick(Msg, Bool.and(Bool.and(has_id, id_ok),
-      one(has_result, has_error)),
+  Bool.pick(Msg, is.answer(has_id, id_ok, id, has_result, has_error),
     Answer{id}, Junk{head.id(has_id, id_ok, id), "Invalid Request: no method"})
 
 def decide.kind(
