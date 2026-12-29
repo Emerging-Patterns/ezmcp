@@ -1,6 +1,6 @@
 # proofs of laws/OperationsFromPaths.bend
 import Base
-import ezjson@1.7.0.0/main.bend as Json
+import ezjson@1.8.0.0/main.bend as Json
 import ../src/openapi.bend as Openapi
 import ../laws/OperationsFromPaths.bend as Laws
 

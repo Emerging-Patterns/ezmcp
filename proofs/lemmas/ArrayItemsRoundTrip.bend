@@ -2,7 +2,7 @@
 # (its laws/ItemsGivesElements.bend) but publishes no proof to import, so it
 # is proved here from ezjson's code: only the proofs below name its internals.
 import Base
-import ezjson@1.7.0.0/src/value.bend as Value
+import ezjson@1.8.0.0/src/value.bend as Value
 
 # the array cells of a list, in its order
 def cells(xs: List<&2, Value.Json>) -> Value.Json:

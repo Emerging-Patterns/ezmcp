@@ -1,7 +1,7 @@
 # proofs of laws/CallsBuildRequests.bend
 import Base
-import ezjson@1.7.0.0/main.bend as Json
-import ezjson@1.7.0.0/src/value.bend as Value
+import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.8.0.0/src/value.bend as Value
 import ezhttp@0.36.0.0/src/http.bend as Http
 import ezhttp@0.36.0.0/src/pct.bend as Pct
 import ../src/openapi.bend as Openapi

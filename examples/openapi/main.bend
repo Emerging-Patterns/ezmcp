@@ -10,8 +10,8 @@
 #   openapi http PORT N          POST /mcp on 127.0.0.1:PORT, for N
 #                                connections
 import Base
-import ezjson@1.7.0.0/main.bend as Json
-import ezjson@1.7.0.0/src/value.bend as Value
+import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.8.0.0/src/value.bend as Value
 import ezhttp@0.36.0.0/src/http.bend as Http
 import ../../main.bend as Mcp
 import ../../src/server.bend as Server

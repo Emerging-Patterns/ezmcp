@@ -8,8 +8,8 @@
 # act on any invalid request is a fault whose reply is error -32600 with the
 # reason as its message and the message's id when valid, else null
 import Base
-import ezjson@1.7.0.0/main.bend as Json
-import ezjson@1.7.0.0/src/value.bend as Value
+import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.8.0.0/src/value.bend as Value
 import ../src/rpc.bend as Rpc
 import ../src/server.bend as Server
 

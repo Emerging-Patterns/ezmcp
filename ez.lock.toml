@@ -187,6 +187,21 @@ LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 "src/walk/dir.c" = "230d63fcc6bd92929710c7e3334be6ea5687c2f279c82fb7bbb308f328b95210"
 "src/walk/dir.js" = "2d07ce5917e07f56d0f8abd84c24b78d8dcda5bbb41dcebae307ec8d1ebd03f5"
 "src/walk/disk.bend" = "862b921e9206eaf35044b9563c6f3d1eee099f4e439846f587ad8bff99d35ab8"
+[packages.0x928afb398b945f7608ca3a9a3ba3b69d]
+[packages.0x928afb398b945f7608ca3a9a3ba3b69d.source]
+kind = "hub"
+[packages.0x928afb398b945f7608ca3a9a3ba3b69d.files]
+LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
+"README.md" = "f3953b044269afe40122cf4be0d394a20ae149a350ddbadda481a9bd286d6df4"
+"main.bend" = "3c33aa1f6a130f6ef1414fd4d6a6d4c410023bafdd075151a83c05d36e7fe8de"
+"src/fixed.bend" = "39ebdf10aad8572eab5a6d8a14e6973dfc13000620fc2081e1d9b027e6003948"
+"src/js.bend" = "c5ccbea451e27622358bdf973cb8512cef74e2291cc3cc6f2135c6a8014211a9"
+"src/lazy.bend" = "5e0ec859ceea76521a7a04c78edfe47dafe9b036166602af7f085079f6f7d7e5"
+"src/lex.bend" = "67864dbdb85132e282479b9c47adfeca2ce790d43d857d4701d6e0d574f1e120"
+"src/parse.bend" = "c66414d1429373fd7d0d1017a07211c6fdbabc07c0cf5fbcdd5eefbf2461beb6"
+"src/print.bend" = "affc1fb52b9afcfe5597f7358363db859ec1fd41e2effd521f53b4d07658a24e"
+"src/pull.bend" = "a36841b022de8d3842f05aee68e3ecc9f673434a685d5ed5000d92e15dec807e"
+"src/value.bend" = "154419b37f30eb951b00a2c5719aac808bbd56ea662eee32958e5e129a91a7b7"
 [packages.0x9bf2c4100bf9328348d215e7ae1657de]
 [packages.0x9bf2c4100bf9328348d215e7ae1657de.source]
 kind = "hub"
@@ -203,21 +218,6 @@ LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
 "effs/wire.c" = "4ca6114318e3333d136d4722cee47f1b9c6cc39a0654281c792bd2ffcabbe60c"
 "effs/wire.js" = "c77bf2842ee0c9d53fdda01c959e86b6a0ad150b5b5b2dd5395f747a0f375567"
 "wire.bend" = "1aabbbd3a742020e04b291c973df230f1fdf463f080d92042a8a86864ff3fe67"
-[packages.0xf9a6bf3a7449a0554574d78574199e1c]
-[packages.0xf9a6bf3a7449a0554574d78574199e1c.source]
-kind = "hub"
-[packages.0xf9a6bf3a7449a0554574d78574199e1c.files]
-LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
-"README.md" = "1804b86836948ef447a05a33310f17ceffeaf69070e03b3ffe49d926e3b1fe74"
-"main.bend" = "1bbf82fcadb17abfb240b0bfcea7174cb77d71daae91c20d85d16de7d010b259"
-"src/fixed.bend" = "39ebdf10aad8572eab5a6d8a14e6973dfc13000620fc2081e1d9b027e6003948"
-"src/js.bend" = "c5ccbea451e27622358bdf973cb8512cef74e2291cc3cc6f2135c6a8014211a9"
-"src/lazy.bend" = "5e0ec859ceea76521a7a04c78edfe47dafe9b036166602af7f085079f6f7d7e5"
-"src/lex.bend" = "67864dbdb85132e282479b9c47adfeca2ce790d43d857d4701d6e0d574f1e120"
-"src/parse.bend" = "c66414d1429373fd7d0d1017a07211c6fdbabc07c0cf5fbcdd5eefbf2461beb6"
-"src/print.bend" = "affc1fb52b9afcfe5597f7358363db859ec1fd41e2effd521f53b4d07658a24e"
-"src/pull.bend" = "a36841b022de8d3842f05aee68e3ecc9f673434a685d5ed5000d92e15dec807e"
-"src/value.bend" = "11ebb61644af7000bf49229d9fe73d725a427edd499d6fcc9c6b19664671c4a0"
 [names]
 "bend-kit-bytes@0.3.2.0" = "0x185ae03c75e3e75be1171471f68b43cb"
 "bend-kit-dns@0.6.0.2" = "0x9bf2c4100bf9328348d215e7ae1657de"
@@ -226,18 +226,18 @@ LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 "bolt@1.90.0.0" = "0x8d1dda135238f8b80bfc267a5da345bf"
 "ezhttp@0.36.0.0" = "0x292c7b48e4224d75b8a8ef1272a42555"
 "ezjson@1.5.0.0" = "0x597f8af3f77d8983aacfa076df42d235"
-"ezjson@1.7.0.0" = "0xf9a6bf3a7449a0554574d78574199e1c"
+"ezjson@1.8.0.0" = "0x928afb398b945f7608ca3a9a3ba3b69d"
 "shake@0.9.0.0" = "0x64697f57fea19681b5fa4f87014ce63d"
 [closures]
 "bolt@1.90.0.0" = "0x597f8af3f77d8983aacfa076df42d235 0x64697f57fea19681b5fa4f87014ce63d 0x8d1dda135238f8b80bfc267a5da345bf"
 [deps]
-[deps.ezjson]
-hash = "0xf9a6bf3a7449a0554574d78574199e1c"
-hub = "ezjson@1.7.0.0"
-entry = "main.bend"
 [deps.ezhttp]
 hash = "0x292c7b48e4224d75b8a8ef1272a42555"
 hub = "ezhttp@0.36.0.0"
+entry = "main.bend"
+[deps.ezjson]
+hash = "0x928afb398b945f7608ca3a9a3ba3b69d"
+hub = "ezjson@1.8.0.0"
 entry = "main.bend"
 [tools]
 [tools.bolt]

@@ -48,8 +48,8 @@
 # requests (it issues no session), so connections served at once share only
 # the context, which nothing changes.
 import Base
-import ezjson@1.7.0.0/main.bend as Json
-import ezjson@1.7.0.0/src/value.bend as Value
+import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.8.0.0/src/value.bend as Value
 import ezhttp@0.36.0.0/main.bend as Ez
 import ezhttp@0.36.0.0/src/http.bend as Http
 import ezhttp@0.36.0.0/src/client.bend as EzClient
