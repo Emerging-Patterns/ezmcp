@@ -112,6 +112,21 @@
               echo "$got" | grep -qF '"id":null,"error":{"code":-32600,"message":"Invalid Request: empty batch"}' || exit 1
               got=$(printf '%s\n' "$init" "$batch" | ./demo stdio)
               echo "$got" | grep -qF '"id":null,"error":{"code":-32600,"message":"Invalid Request: not a JSON-RPC object"}' || exit 1
+              # a client waits for each reply before its next message, so a
+              # reply is out before the server waits for more, on the C lane
+              # and on the JS one
+              for lane in "./demo stdio" "bend main.bend stdio"; do
+                coproc talk { $lane; }
+                pid=$talk_PID
+                for id in 1 2; do
+                  echo '{"jsonrpc":"2.0","id":'$id',"method":"ping"}' >&''${talk[1]}
+                  read -r -t 60 line <&''${talk[0]} || exit 1
+                  echo "$line"
+                  [ "$line" = '{"jsonrpc":"2.0","id":'$id',"result":{}}' ] || exit 1
+                done
+                eval "exec ''${talk[1]}>&-"
+                wait $pid || exit 1
+              done
               ./demo http 18765 100 &
               demo=$!
               for i in $(seq 50); do curl -s -o /dev/null http://127.0.0.1:18765/ && break; sleep 0.1; done

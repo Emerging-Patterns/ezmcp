@@ -296,7 +296,8 @@ def http.serve(
 # `src/effs/stdin.js`) answers the bytes one `read(2)` of file descriptor 0
 # returns, at most `max`, an empty list at the end of input, or
 # `Fail{(errno, message)}`; it reads the descriptor itself, so it works
-# whatever stdin is (a pipe, a file, a socket). Base's `IO.write` writes its
+# whatever stdin is (a pipe, a file, a socket), and what was written to
+# stdout before it is out before it waits. Base's `IO.write` writes its
 # text to stdout in order, and `IO.print_err` to stderr. They are foreign C
 # and JS: ezmcp's own over `read(2)`, and Bend's runtime (`effs/write.c`,
 # `effs/print_err.c`), which no law reaches. Base has no stdin, and opening
