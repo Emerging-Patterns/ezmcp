@@ -10,9 +10,9 @@
 # 200 with `Content-Type: application/json` and the array of the replies as
 # its body
 import Base
-import ezjson@1.6.0.0/main.bend as Json
-import ezjson@1.6.0.0/src/value.bend as Value
-import ezhttp@0.35.0.0/src/http.bend as Http
+import ezjson@1.7.0.0/main.bend as Json
+import ezjson@1.7.0.0/src/value.bend as Value
+import ezhttp@0.36.0.0/src/http.bend as Http
 import ../src/server.bend as Server
 import ../src/web.bend as Web
 

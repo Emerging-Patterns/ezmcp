@@ -3,9 +3,9 @@ name = "ezmcp"
 entry = "main.bend"
 [deps]
 [deps.ezjson]
-hub = "ezjson@1.6.0.0"
+hub = "ezjson@1.7.0.0"
 [deps.ezhttp]
-hub = "ezhttp@0.35.0.0"
+hub = "ezhttp@0.36.0.0"
 [tools]
 [tools.bolt]
 hub = "bolt@1.90.0.0"
