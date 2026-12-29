@@ -202,28 +202,29 @@ ops : List<Openapi.Op> = Mcp.openapi.ops(doc)
 srv = Mcp.server("pets", "1.0.0", "", tools(ops))  # openapi.tool of each
 ```
 
-A tool is named by its operationId (sanitized to `[A-Za-z0-9_-]`, or
-one made from the method and path when there is none, `PostPets` for
-`POST /pets`; a second operation of that name is `PostPets_2`, so each tool
-can be called) and described by its description or
-summary; its input schema has a property for each path, query and header
-parameter and a `requestBody` property for a JSON or text body, with
-local references (`#/...`) followed. When a reference to a parameter or a
-body leads nowhere, or to another document, the tool has no argument for it
+A tool is named by its operationId (sanitized to `[A-Za-z0-9_-]`, or one
+made from the method and path when there is none, `PostPets` for `POST
+/pets`; a second operation of that name is `PostPets_2`, so each tool
+can be called) and described by its description or summary; its input
+schema has a property for each path, query and header parameter (but a
+header one named `Accept`, `Content-Type` or `Authorization`, which
+OpenAPI says to ignore: the first two are ezmcp's to set, credentials
+yours) and a `requestBody` property for a JSON or text body, with local
+references (`#/...`) followed. When a reference to a parameter or a body
+leads nowhere, or to another document, the tool has no argument for it
 and its description ends by saying so. In the runner, `openapi.check(op,
 args)` says what is wrong with the arguments (refuse with
-`refuse.params`), and `openapi.call(op, args)` is
-`Send{method, target, headers, body}`, the target being the path and query
-to append to the API's base URL, or `Unfilled{path}` when a path parameter
-has no argument, or one that is empty, `.` or `..`: with such a value
-`DELETE /users/{id}` would be `DELETE /users/` or, once the URL is
-resolved, `DELETE /`. Send it with ezhttp, which does not send a request whose
-target or header values would add a line to it (a header argument with a line
-break in it, say) and answers `Err` with the reason. The table and the
-requests follow
-openapi-mcp-generator 4, so a server built on them answers like the
-adapters it generates. `openapi.renamed(op, name)` renames a tool, for a
-client that limits names.
+`refuse.params`), and `openapi.call(op, args)` is `Send{method, target,
+headers, body}`, the target being the path and query to append to the
+API's base URL, or `Unfilled{path}` when a path parameter has no
+argument, or one that is empty, `.` or `..`: with such a value `DELETE
+/users/{id}` would be `DELETE /users/` or, once the URL is resolved,
+`DELETE /`. Send it with ezhttp, which does not send a request whose
+target or header values would add a line to it (a header argument with a
+line break in it, say) and answers `Err` with the reason. The table and
+the requests follow openapi-mcp-generator 4, so a server built on them
+answers like the adapters it generates. `openapi.renamed(op, name)`
+renames a tool, for a client that limits names.
 
 Servers, security schemes, external references, cookie parameters and
 parameter styles other than the default are not read: the caller supplies
