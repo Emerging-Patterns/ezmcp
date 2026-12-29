@@ -8,8 +8,8 @@
 # nothing (ezmcp sends no requests, so it awaits none), and so an error is
 # never answered with another
 import Base
-import ezjson@1.6.0.0/main.bend as Json
-import ezjson@1.6.0.0/src/value.bend as Value
+import ezjson@1.7.0.0/main.bend as Json
+import ezjson@1.7.0.0/src/value.bend as Value
 import ../src/rpc.bend as Rpc
 import ../src/server.bend as Server
 

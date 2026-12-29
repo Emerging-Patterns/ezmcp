@@ -1,7 +1,7 @@
 # proofs of laws/InputPropertiesAreObjects.bend
 import Base
-import ezjson@1.6.0.0/main.bend as Json
-import ezjson@1.6.0.0/src/value.bend as Value
+import ezjson@1.7.0.0/main.bend as Json
+import ezjson@1.7.0.0/src/value.bend as Value
 import ../src/openapi.bend as Openapi
 import ../laws/InputPropertiesAreObjects.bend as Laws
 import ./lemmas/BoolCharStringFacts.bend as M1

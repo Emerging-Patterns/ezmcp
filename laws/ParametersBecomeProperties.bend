@@ -11,8 +11,8 @@
 # nor does one to ignore (laws/ReservedHeadersIgnored.bend). The schema `true`
 # is `{}`, which allows what it does (laws/InputPropertiesAreObjects.bend)
 import Base
-import ezjson@1.6.0.0/main.bend as Json
-import ezjson@1.6.0.0/src/value.bend as Value
+import ezjson@1.7.0.0/main.bend as Json
+import ezjson@1.7.0.0/src/value.bend as Value
 import ../src/openapi.bend as Openapi
 
 # LAW: a named parameter with a schema is the property of its name
