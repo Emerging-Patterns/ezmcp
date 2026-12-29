@@ -51,6 +51,7 @@
 # The guarantees' families each open with what the family is about:
 # laws/RequestsCarryValidId.bend (JSON-RPC messages),
 # laws/InitializeGivesServerInfo.bend (the lifecycle),
+# laws/InputPropertiesAreObjects.bend (the lifecycle),
 # laws/ToolsListGivesTable.bend (tools), laws/PostsAnsweredWithJson.bend
 # (streamable HTTP), laws/LinesSplitAtNewlines.bend (stdio),
 # laws/ClientRequestsCarryId.bend (the client) and

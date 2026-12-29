@@ -843,17 +843,30 @@ def schema.ok(val: Value.Json) -> Bool:
     case other:
       False{}
 
+def property.at(is_obj: Bool, val: Value.Json) -> Value.Json:
+  match is_obj:
+    case True{}:
+      val
+    case False{}:
+      object([])
+
+# a schema as an input property's: an object as it is, anything else `{}`.
+# A tool's `inputSchema` has only objects for properties; `true` allows any
+# value, as `{}` does, and a body with no schema says nothing of its value
+def property(+val: Value.Json) -> Value.Json:
+  property.at(Json.is_obj(val), val)
+
 def input.param.put(+name: String, +one: Value.Json, st: In) -> In:
   match st:
     case In{props, req}:
-      In{put(props, name, described(schema(Json.get(one, "schema")),
+      In{put(props, name, described(property(schema(Json.get(one, "schema"))),
         full(Json.as_str(Json.get(one, "description"))))),
         need(req, name, is_true(Json.get(one, "required")))}
 
 # a parameter as an input property: one with a name and a schema is the
-# property of that name, its schema mapped (`schema`) and described by the
-# parameter's description when that is a non-empty string, and required
-# when the parameter is; any other leaves the input as it is
+# property of that name, its schema mapped (`schema`, `property`) and
+# described by the parameter's description when that is a non-empty string,
+# and required when the parameter is; any other leaves the input as it is
 def input.param.of(
   name: Maybe<&2, String>,
   ok: Bool,
@@ -898,8 +911,8 @@ def media(+content: Value.Json) -> String:
     content)
 
 def body.json(+rb: Value.Json) -> Value.Json:
-  +bs = schema(Json.get(Json.get(Json.get(rb, "content"), "application/json"),
-    "schema"))
+  +bs = property(schema(Json.get(Json.get(Json.get(rb, "content"),
+    "application/json"), "schema")))
   described(bs, first(full(Json.as_str(Json.get(rb, "description"))),
     first(full(Json.as_str(Json.get(bs, "description"))),
       Some{"The JSON request body."})))
@@ -931,8 +944,9 @@ def input.body.at(none: Bool, +rb: Value.Json, +mt: String, st: In) -> In:
       input.body.of(rb, mt, st)
 
 # a Request Body Object as the `requestBody` property, with its media type
-# `mt` (`media`): application/json's schema, mapped and described by the
-# body's description, else the schema's, else "The JSON request body.";
+# `mt` (`media`): application/json's schema, mapped (any value when it has
+# none, `property`) and described by the body's description, else the
+# schema's, else "The JSON request body.";
 # for another media type a string; required when the body is. A body of
 # no media type adds nothing
 def input.body(+rb: Value.Json, +mt: String, st: In) -> In:

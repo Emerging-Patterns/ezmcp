@@ -4,13 +4,15 @@
 # false". A request body's media type is `application/json` when its content
 # has a schema (an object or `true`) for it, else its content's first media
 # type (openapi-mcp-generator's). With `application/json` the input property
-# `requestBody` is that schema (laws/SchemasMappedToJsonSchema.bend),
-# described by the body's `description`, else the schema's, else "The JSON
-# request body."; with another media type it is a string schema, described
-# by the body's `description`, else "Request body (content type: <type>)";
-# it is required when the body's `required` is `true`. A body with no media
-# type adds nothing. The input schema is an object schema of the properties
-# in order, with `required` only when a name is required
+# `requestBody` is that schema (laws/SchemasMappedToJsonSchema.bend), or one
+# that allows any value when `application/json` is first and has none
+# (laws/InputPropertiesAreObjects.bend), described by the body's
+# `description`, else the schema's, else "The JSON request body."; with
+# another media type it is a string schema, described by the body's
+# `description`, else "Request body (content type: <type>)"; it is required
+# when the body's `required` is `true`. A body with no media type adds
+# nothing. The input schema is an object schema of the properties in order,
+# with `required` only when a name is required
 import Base
 import ezjson@1.5.0.0/main.bend as Json
 import ezjson@1.5.0.0/src/value.bend as Value

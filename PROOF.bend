@@ -21,6 +21,7 @@ import ./proofs/DescriptionsFromOperations.bend as PDescriptionsFromOperations
 import ./proofs/ErrorsHaveIntegerCode.bend as PErrorsHaveIntegerCode
 import ./proofs/ForeignOriginsAnswered403.bend as PForeignOriginsAnswered403
 import ./proofs/InitializeGivesServerInfo.bend as PInitializeGivesServerInfo
+import ./proofs/InputPropertiesAreObjects.bend as PInputPropertiesAreObjects
 import ./proofs/InvalidRequestsFault.bend as PInvalidRequestsFault
 import ./proofs/KnownToolCallsRun.bend as PKnownToolCallsRun
 import ./proofs/LinesDecodedAsUtf8.bend as PLinesDecodedAsUtf8
