@@ -12,8 +12,7 @@ def Laws.batch_junk(_items):
   {==}
 
 def Laws.no_method_junk(has_id, ok, id, _params, r, e, none):
-  f = Equal.sym(Bool, Bool.and(Bool.and(has_id, ok), Rpc.one(r, e)), False{},
-    none)
+  f = Equal.sym(Bool, Rpc.is.answer(has_id, ok, id, r, e), False{}, none)
   %f : {Bool.pick(Rpc.Msg, _, Rpc.Answer{id},
     Rpc.Junk{Rpc.head.id(has_id, ok, id), "Invalid Request: no method"})
     == Rpc.Junk{Rpc.head.id(has_id, ok, id), "Invalid Request: no method"}
