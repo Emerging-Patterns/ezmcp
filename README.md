@@ -148,7 +148,7 @@ endpoint in an ezhttp server that serves other paths too, hand requests to
 | `server(name, version, instructions, tools)` | `Server.Server` | a server; `""` for no instructions |
 | `result.text(s)` | `Json` | a tool result of one text block |
 | `result.error(s)` | `Json` | a failed tool's result: one text block, `isError` true |
-| `result.json(v)` | `Json` | structured content, and its JSON text as a text block |
+| `result.json(v)` | `Json` | an object as structured content, and its JSON text as a text block; any other value (an array, say) as the text block alone, since structured content is an object |
 | `result(blocks, is_error)` | `Json` | a tool result from any content blocks |
 | `text(s)` | `Json` | a text content block |
 | `http.serve_forever(~run, ~srv, ~path, ~origins, host, port)` | `IO(Unit)` | serve the endpoint until the process stops (`@unsafe`) |

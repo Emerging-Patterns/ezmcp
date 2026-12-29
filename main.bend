@@ -122,8 +122,10 @@ def result.text(text: String) -> Value.Json:
 def result.error(text: String) -> Value.Json:
   Server.result([Server.text(text)], True{})
 
-# a tool result with structured content, and its JSON text as a text block;
-# a 2025-03-26 client gets the text block alone
+# a tool result with an object as structured content, and its JSON text as a
+# text block; any other value (an array, say) is the text block alone, since
+# structured content is an object, and so is the result a 2025-03-26 client
+# gets
 def result.json(val: Value.Json) -> Value.Json:
   Server.structured(val, False{})
 

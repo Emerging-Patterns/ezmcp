@@ -459,7 +459,18 @@ def text(text2: String) -> Value.Json:
 def result(blocks: List<&2, Value.Json>, bad: Bool) -> Value.Json:
   Json.obj([("content", Json.arr(blocks)), ("isError", Json.bool(bad))])
 
-# a tool result with structured content, and its JSON text as a text block
+# the result of `structured`: an object is structured content, any other
+# value the text block alone
+def structured.of(+val: Value.Json, bad: Bool, is_obj: Bool) -> Value.Json:
+  match is_obj:
+    case True{}:
+      Json.obj([("content", Json.arr([text(Json.print(val))])),
+        ("structuredContent", val), ("isError", Json.bool(bad))])
+    case False{}:
+      result([text(Json.print(val))], bad)
+
+# a tool result with structured content, and its JSON text as a text block;
+# structured content is an object, so for any other value the text block is
+# the whole result (server/tools#structured-content)
 def structured(+val: Value.Json, bad: Bool) -> Value.Json:
-  Json.obj([("content", Json.arr([text(Json.print(val))])),
-    ("structuredContent", val), ("isError", Json.bool(bad))])
+  structured.of(val, bad, Json.is_obj(val))
