@@ -68,6 +68,32 @@ def cut.of(ps: List<&2, List<&2, U32>>) -> Cut:
 def cut(bs: List<&2, U32>) -> Cut:
   cut.of(split(bs))
 
+# bytes held in pieces, the latest first, then `tail`
+def joined(held: List<&2, List<&2, U32>>, tail: List<&2, U32>) -> List<&2, U32>:
+  match held:
+    case []:
+      tail
+    case p <> rest:
+      joined(rest, List.append(&2, U32, p, tail))
+
+# the whole lines one read ended, and what is held of the next, in pieces,
+# the latest first
+type Fed is Data:
+  Fed{lines: List<&2, List<&2, U32>>, held: List<&2, List<&2, U32>>}
+
+def feed.of(held: List<&2, List<&2, U32>>, cb: Cut) -> Fed:
+  match cb:
+    case Cut{[], rest}:
+      Fed{[], rest <> held}
+    case Cut{line <> more, rest}:
+      Fed{joined(held, line) <> more, [rest]}
+
+# the bytes of one read, after what is held of the line before them. Only
+# they are looked at until a newline ends the line, so a long line costs
+# its length, however many reads it takes
+def feed(held: List<&2, List<&2, U32>>, bytes: List<&2, U32>) -> Fed:
+  feed.of(held, cut(bytes))
+
 # --- UTF-8 ---
 
 # a byte is a continuation byte, 0x80 to 0xBF
