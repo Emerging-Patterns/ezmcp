@@ -1,6 +1,6 @@
 # proofs of laws/ToolNamesUnique.bend
 import Base
-import ezjson@1.5.0.0/main.bend as Json
+import ezjson@1.6.0.0/main.bend as Json
 import ../src/openapi.bend as Openapi
 import ../laws/ToolNamesUnique.bend as Laws
 import ./lemmas/BoolCharStringFacts.bend as M1

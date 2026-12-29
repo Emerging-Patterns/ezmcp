@@ -64,8 +64,8 @@ import ezmcp@0.12.0.0/main.bend as Mcp
 import ezmcp@0.12.0.0/src/rpc.bend as Rpc
 import ezmcp@0.12.0.0/src/server.bend as Server
 # x-release-please-end
-import ezjson@1.5.0.0/main.bend as Json
-import ezjson@1.5.0.0/src/value.bend as Value
+import ezjson@1.6.0.0/main.bend as Json
+import ezjson@1.6.0.0/src/value.bend as Value
 
 def srv() -> Server.Server:
   Mcp.server("greeter", "0.1.0", "", [
