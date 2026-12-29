@@ -1135,10 +1135,30 @@ def swap(text: String, +pat: String, +rep: String) -> String:
       swap.at(String.starts_with(SCon{ch, rest}, pat), SCon{ch, rest}, pat, rep,
         _u => SCon{ch, swap(rest, pat, rep)})
 
+# whether a text is no path segment: an empty one makes `/pets/{id}` the
+# path `/pets/`, and `.` and `..` are dot segments, which URL resolution
+# removes, `..` with the segment before it (RFC 3986 5.2.4), escaped or not
+# (WHATWG URL)
+def no_segment(+text: String) -> Bool:
+  Bool.or(String.is_empty(text),
+    Bool.or(String.eq(text, "."), String.eq(text, "..")))
+
+def fill.at(none: Bool, path: String, name: String, text: String) -> String:
+  match none:
+    case True{}:
+      path
+    case False{}:
+      swap(path, "{" ++ name ++ "}", Pct.quote(False{}, text))
+
+def fill.text(path: String, +name: String, +text: String) -> String:
+  fill.at(no_segment(text), path, name, text)
+
 # a path template with its first `{name}` replaced by the value's text,
-# percent-encoded as a path segment
+# percent-encoded as a path segment; the template itself when the text is no
+# segment (`no_segment`), so a call never reaches another path than its
+# operation's
 def fill(path: String, +name: String, val: Value.Json) -> String:
-  swap(path, "{" ++ name ++ "}", Pct.quote(False{}, plain(val)))
+  fill.text(path, name, plain(val))
 
 def query.item(+name: String, val: Value.Json) -> List<&2, Qs.Kv()>:
   match val:

@@ -333,7 +333,8 @@ def openapi.check(op: Openapi.Op, args: Value.Json) -> Maybe<&2, String>:
 # the request a call of an operation with these arguments stands for:
 # Send{method, target, headers, body} (the target is the path and query,
 # for the caller to append to the API's base URL), or Unfilled{path} when a
-# path parameter has no argument
+# path parameter has no argument, or one that is no path segment: an empty
+# text, `.` or `..`, with which the URL would be another operation's
 def openapi.call(op: Openapi.Op, args: Value.Json) -> Openapi.Call:
   Openapi.call(op, args)
 

@@ -3,6 +3,7 @@ import Base
 import ezjson@1.5.0.0/main.bend as Json
 import ezjson@1.5.0.0/src/value.bend as Value
 import ezhttp@0.33.0.0/src/http.bend as Http
+import ezhttp@0.33.0.0/src/pct.bend as Pct
 import ../src/openapi.bend as Openapi
 import ../laws/CallsBuildRequests.bend as Laws
 import ./lemmas/BoolCharStringFacts.bend as M1
@@ -11,6 +12,38 @@ def Laws.oas_call(_name, _description, _input, _method, _path, _params, _mt, _ar
   {==}
 
 def Laws.oas_req_path(_name, _val, _path, _pairs, _hs):
+  {==}
+
+def Laws.oas_fill(path, name, val, text, e, empty, dot, dots):
+  fe = Equal.sym(String, Openapi.plain(val), text, e)
+  f0 = Equal.sym(Bool, String.is_empty(text), False{}, empty)
+  f1 = Equal.sym(Bool, String.eq(text, "."), False{}, dot)
+  f2 = Equal.sym(Bool, String.eq(text, ".."), False{}, dots)
+  %fe : {Openapi.fill.text(path, name, _) == Openapi.swap(path, "{" ++ name
+    ++ "}", Pct.quote(False{}, text)) : String}
+  %f0 : {Openapi.fill.at(Bool.or(_, Bool.or(String.eq(text, "."),
+    String.eq(text, ".."))), path, name, text) == Openapi.swap(path, "{" ++ name
+    ++ "}", Pct.quote(False{}, text)) : String}
+  %f1 : {Openapi.fill.at(Bool.or(_, String.eq(text, "..")), path, name, text)
+    == Openapi.swap(path, "{" ++ name ++ "}", Pct.quote(False{}, text))
+    : String}
+  %f2 : {Openapi.fill.at(_, path, name, text) == Openapi.swap(path, "{" ++ name
+    ++ "}", Pct.quote(False{}, text)) : String}
+  {==}
+
+def Laws.oas_fill_empty(path, name, val, e):
+  f = Equal.sym(String, Openapi.plain(val), "", e)
+  %f : {Openapi.fill.text(path, name, _) == path : String}
+  {==}
+
+def Laws.oas_fill_dot(path, name, val, e):
+  f = Equal.sym(String, Openapi.plain(val), ".", e)
+  %f : {Openapi.fill.text(path, name, _) == path : String}
+  {==}
+
+def Laws.oas_fill_dots(path, name, val, e):
+  f = Equal.sym(String, Openapi.plain(val), "..", e)
+  %f : {Openapi.fill.text(path, name, _) == path : String}
   {==}
 
 def Laws.oas_req_query(_name, _val, _path, _pairs, _hs):

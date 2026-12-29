@@ -212,7 +212,9 @@ args)` says what is wrong with the arguments (refuse with
 `refuse.params`), and `openapi.call(op, args)` is
 `Send{method, target, headers, body}`, the target being the path and query
 to append to the API's base URL, or `Unfilled{path}` when a path parameter
-has no argument. Send it with ezhttp, which does not send a request whose
+has no argument, or one that is empty, `.` or `..`: with such a value
+`DELETE /users/{id}` would be `DELETE /users/` or, once the URL is
+resolved, `DELETE /`. Send it with ezhttp, which does not send a request whose
 target or header values would add a line to it (a header argument with a line
 break in it, say) and answers `Err` with the reason. The table and the
 requests follow
