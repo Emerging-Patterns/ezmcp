@@ -1,13 +1,15 @@
-# `basic/transports#stdio`. stdin is read as bytes, a chunk at a time;
-# `Line.cut` splits what has been read into whole lines and a rest, which
-# waits for the next chunk; each whole line is decoded from UTF-8 and is one
-# message. When stdin ends, the rest is the last message.
+# `basic/transports#stdio`. stdin is read as bytes, a chunk at a time; each
+# whole line is decoded from UTF-8 and is one message. When stdin ends, what
+# is held is the last message.
 #
 # `basic/transports#stdio`: "Messages are delimited by newlines, and **MUST
-# NOT** contain embedded newlines." For every buffer, the cut's lines and
-# rest are the buffer's bytes in order; every line it hands on ends with its
-# newline and holds no other; and the rest it keeps holds no newline. So
-# every message is exactly the bytes between two newlines
+# NOT** contain embedded newlines." For every buffer, the cut's lines and rest
+# are the buffer's bytes in order; every line it hands on ends with its
+# newline and holds no other; and the rest it keeps holds no newline. stdin is
+# read a chunk at a time, and `Line.feed` cuts each chunk alone, after what it
+# holds of the line before it: for every list of chunks, the lines handed on
+# and what is held at the end are the cut of all their bytes at once. So every
+# message is exactly the bytes between two newlines, wherever the reads fall
 import Base
 import ../src/line.bend as Line
 
@@ -83,6 +85,32 @@ def cut.rest(cb: Line.Cut) -> List<&2, U32>:
     case Line.Cut{lines, rest}:
       rest
 
+# a cut with more lines before it
+def more(lines: List<&2, List<&2, U32>>, cb: Line.Cut) -> Line.Cut:
+  match cb:
+    case Line.Cut{ls, rest}:
+      Line.Cut{List.append(&2, List<&2, U32>, lines, ls), rest}
+
+def reads.at(
+  fed: Line.Fed,
+  go: List<&2, List<&2, U32>> -> Line.Cut
+) -> Line.Cut:
+  match fed:
+    case Line.Fed{lines, held}:
+      more(lines, go(held))
+
+# every line that reads of these chunks hand on, one after the other, and
+# what is held after the last, in one piece
+def reads(
+  chunks: List<&2, List<&2, U32>>,
+  held: List<&2, List<&2, U32>>
+) -> Line.Cut:
+  match chunks:
+    case []:
+      Line.Cut{[], Line.joined(held, [])}
+    case bytes <> rest:
+      reads.at(Line.feed(held, bytes), got => reads(rest, got))
+
 # LAW: the pieces split after newlines are the bytes, in order
 law split_flat:
   for +bs: List<&2, U32>
@@ -108,3 +136,9 @@ law cut_lines:
 law cut_rest:
   for +bs: List<&2, U32>
   {clean.one(cut.rest(Line.cut(bs))) == True{} : Bool}
+
+# LAW: however stdin's bytes are split into reads, the lines handed on and
+# what is held at the end are the cut of all the bytes at once
+law feed_reads:
+  for +chunks: List<&2, List<&2, U32>>
+  {reads(chunks, []) == Line.cut(flat(chunks)) : Line.Cut}

@@ -5,33 +5,33 @@
 #
 # Trusted, not proved: this module decides nothing and acts on the pure
 # modules' answers in order. The HTTP handler answers `Web.decide`'s reply,
-# sent as `Web.reply` of it; for a tool call it runs the runner once with
-# the name and arguments, then answers `Web.ran` of its result under the
-# request's revision; for a batch it does each act in order (a reply taken
-# as it is, a tool call run and its reply built with `Server.ran` under the
-# request's revision, a notification or response taking none), then answers
-# `Web.many` of `Server.batch.reply` of those replies. A serve `_with` a
-# context hands that context, unchanged, to every runner call. Every HTTP
-# serve is ezhttp's `http.serve_io_with` or `http.serve_forever_with` with
-# one handler, the endpoint's: it takes the request as ezhttp's plain
-# serves do (`server.plain`), answers `http.handle_with` of it, and hands
-# the reply back as their text answer (`server.text`); `http.serve` and
-# `http.serve_forever` are the `_with` serves with the context `Unit` and
-# `max` 0; a serve `_from` is the `_with` serve whose handler decides with
-# the server `srv(ctx)` reads from the context, on every request. The stdio
-# loop starts at `Server.latest()`, reads stdin a chunk at a time, acts on
-# every whole line of `Line.cut` in order under the revision the line
-# before it left (`Line.line`'s turn: a reply written as `Line.frame`, a
-# tool call run then its reply written, a batch's acts done in order and
-# `Server.batch.reply` of their replies written when there is one), keeps
-# the rest and the revision for the next read, acts on the rest as the last
-# line when a read is empty (stdin ended), and then returns; it writes
-# nothing else to stdout, and a failed read is written to stderr. The client
-# POSTs the message's JSON text with `Client.headers`, reads the reply to a
-# request with `Client.took`, and judges the reply to a notification with
+# sent as `Web.reply` of it; for a tool call it runs the runner once with the
+# name and arguments, then answers `Web.ran` of its result under the request's
+# revision; for a batch it does each act in order (a reply taken as it is, a
+# tool call run and its reply built with `Server.ran` under the request's
+# revision, a notification or response taking none), then answers `Web.many`
+# of `Server.batch.reply` of those replies. A serve `_with` a context hands
+# that context, unchanged, to every runner call. Every HTTP serve is ezhttp's
+# `http.serve_io_with` or `http.serve_forever_with` with one handler, the
+# endpoint's: it takes the request as ezhttp's plain serves do
+# (`server.plain`), answers `http.handle_with` of it, and hands the reply back
+# as their text answer (`server.text`); `http.serve` and `http.serve_forever`
+# are the `_with` serves with the context `Unit` and `max` 0; a serve `_from`
+# is the `_with` serve whose handler decides with the server `srv(ctx)` reads
+# from the context, on every request. The stdio loop starts at
+# `Server.latest()`, reads stdin a chunk at a time, acts on every whole line
+# of `Line.feed` in order under the revision the line before it left
+# (`Line.line`'s turn: a reply written as `Line.frame`, a tool call run then
+# its reply written, a batch's acts done in order and `Server.batch.reply` of
+# their replies written when there is one), keeps what it holds and the
+# revision for the next read, acts on what is held (`Line.joined`) as the last
+# line when a read is empty (stdin ended), and then returns; it writes nothing
+# else to stdout, and a failed read is written to stderr. The client POSTs the
+# message's JSON text with `Client.headers`, reads the reply to a request with
+# `Client.took`, and judges the reply to a notification with
 # `Client.accepted`. This is IO sequencing: effects are foreign, so the
-# checker cannot run an IO program and no law can state what happens after
-# an effect. Every decision it acts on is one the laws under laws/ prove.
+# checker cannot run an IO program and no law can state what happens after an
+# effect. Every decision it acts on is one the laws under laws/ prove.
 #
 # Trusted, not proved: ezhttp (pinned in ez.lock.toml) parses HTTP/1.1
 # requests and answers one that does not parse 400 itself (ezhttp's
@@ -374,19 +374,19 @@ def stdio.lines(
         after => stdio.lines(C, run, srv, ctx, rest, after))
 
 # act on a cut's whole lines, then read on with its rest
-def stdio.cut(
+def stdio.fed(
   ~C: Data,
   ~run: C -> String -> Value.Json -> IO(Rpc.Out),
   ~srv: Server.Server,
   +ctx: C,
   rev: String,
-  again: List<&2, U32> -> String -> IO(Unit),
-  cut: Line.Cut
+  again: List<&2, List<&2, U32>> -> String -> IO(Unit),
+  fed: Line.Fed
 ) -> IO(Unit):
-  match cut:
-    case Line.Cut{lines, rest}:
+  match fed:
+    case Line.Fed{lines, held}:
       IO.bind(String, Unit, stdio.lines(C, run, srv, ctx, lines, rev),
-        after => again(rest, after))
+        after => again(held, after))
 
 # after a read: an empty one is the end of stdin, and the bytes after the
 # last newline are the last message; any other is cut into lines
@@ -396,18 +396,17 @@ def stdio.chunked(
   ~srv: Server.Server,
   +ctx: C,
   rev: String,
-  buf: List<&2, U32>,
+  held: List<&2, List<&2, U32>>,
   bytes: List<&2, U32>,
-  again: List<&2, U32> -> String -> IO(Unit),
+  again: List<&2, List<&2, U32>> -> String -> IO(Unit),
   empty: Bool
 ) -> IO(Unit):
   match empty:
     case True{}:
-      IO.bind(String, Unit, stdio.lines(C, run, srv, ctx, [buf], rev),
-        _r => IO.pure(Unit, Unit{}))
+      IO.bind(String, Unit, stdio.lines(C, run, srv, ctx,
+        [Line.joined(held, [])], rev), _r => IO.pure(Unit, Unit{}))
     case False{}:
-      stdio.cut(C, run, srv, ctx, rev, again,
-        Line.cut(List.append(&2, U32, buf, bytes)))
+      stdio.fed(C, run, srv, ctx, rev, again, Line.feed(held, bytes))
 
 # after one read: a failure is logged to stderr and ends the loop
 def stdio.got(
@@ -416,15 +415,15 @@ def stdio.got(
   ~srv: Server.Server,
   +ctx: C,
   rev: String,
-  buf: List<&2, U32>,
-  again: List<&2, U32> -> String -> IO(Unit),
+  held: List<&2, List<&2, U32>>,
+  again: List<&2, List<&2, U32>> -> String -> IO(Unit),
   res: Result<&1, &1, U32 & String, List<&2, U32>>
 ) -> IO(Unit):
   match res:
     case Fail{(_code, why)}:
       IO.print_err("ezmcp: stdin: " ++ why)
     case Done{+bytes}:
-      stdio.chunked(C, run, srv, ctx, rev, buf, bytes, again,
+      stdio.chunked(C, run, srv, ctx, rev, held, bytes, again,
         List.is_empty(&2, U32, bytes))
 
 # read, act on every whole line, and read again until stdin ends; `rev` is
@@ -434,12 +433,12 @@ def stdio.got(
   ~run: C -> String -> Value.Json -> IO(Rpc.Out),
   ~srv: Server.Server,
   +ctx: C,
-  buf: List<&2, U32>,
+  held: List<&2, List<&2, U32>>,
   rev: String
 ) -> IO(Unit):
   IO.bind(Result<&1, &1, U32 & String, List<&2, U32>>, Unit,
     ezmcp.stdin(stdio.chunk()),
-    res => stdio.got(C, run, srv, ctx, rev, buf,
+    res => stdio.got(C, run, srv, ctx, rev, held,
       rest => after => stdio.loop(C, run, srv, ctx, rest, after), res))
 
 # serve newline-delimited JSON-RPC on stdin and stdout until stdin ends; a

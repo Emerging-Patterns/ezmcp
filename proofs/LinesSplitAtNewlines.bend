@@ -286,3 +286,262 @@ def Laws.cut_lines(bs):
 
 def Laws.cut_rest(bs):
   cut.rest_of(Line.split(bs), Laws.split_pieces(bs))
+
+# --- reads ---
+
+# a cut with bytes before it
+def front(p: List<&2, U32>, c: Line.Cut) -> Line.Cut:
+  match c:
+    case Line.Cut{[], r}:
+      Line.Cut{[], List.append(&2, U32, p, r)}
+    case Line.Cut{l <> m, r}:
+      Line.Cut{List.append(&2, U32, p, l) <> m, r}
+
+# the cut of bytes that follow one another
+def join(a: Line.Cut, c: Line.Cut) -> Line.Cut:
+  match a:
+    case Line.Cut{ls, r}:
+      Laws.more(ls, front(r, c))
+
+# the cut of one more byte before others
+def one(hit: Bool, b: U32, c: Line.Cut) -> Line.Cut:
+  match hit:
+    case True{}:
+      Line.cut.cons([b], c)
+    case False{}:
+      front([b], c)
+
+def front.cons(
+  b: U32,
+  p: List<&2, U32>,
+  c: Line.Cut
+) -> {Line.cut.cons(b <> p, c) == front([b], Line.cut.cons(p, c)) : Line.Cut}:
+  match c:
+    case Line.Cut{ls, r}:
+      {==}
+
+def step.go(
+  b: U32,
+  rest: List<&2, List<&2, U32>>,
+  p: List<&2, U32>
+) -> {Line.cut.go(rest, b <> p) == front([b], Line.cut.go(rest, p)) : Line.Cut}:
+  match rest:
+    case []:
+      {==}
+    case q <> more:
+      front.cons(b, p, Line.cut.go(more, q))
+
+def step.of(
+  hit: Bool,
+  b: U32,
+  ps: List<&2, List<&2, U32>>,
+  ok: {Laws.pieces.ok(ps) == True{} : Bool}
+) -> {Line.cut.of(Line.split.at(b, ps, hit)) == one(hit, b, Line.cut.of(ps)) : Line.Cut}:
+  match hit ps:
+    case True{} Nil{}:
+      M1.absurd(&2, {Line.Cut{[], [b]} == Line.Cut{[[b]], []} : Line.Cut}, ok)
+    case True{} Con{q, more}:
+      {==}
+    case False{} Nil{}:
+      {==}
+    case False{} Con{p, rest}:
+      step.go(b, rest, p)
+
+# the cut of a byte and what follows is the byte's before the others' cut
+def step(
+  +b: U32,
+  +t: List<&2, U32>
+) -> {Line.cut(b <> t) == one(Line.nl(b), b, Line.cut(t)) : Line.Cut}:
+  step.of(Line.nl(b), b, Line.split(t), Laws.split_pieces(t))
+
+def front.nil(c: Line.Cut) -> {front([], c) == c : Line.Cut}:
+  match c:
+    case Line.Cut{[], r}:
+      {==}
+    case Line.Cut{l <> m, r}:
+      {==}
+
+def more.nil(c: Line.Cut) -> {Laws.more([], c) == c : Line.Cut}:
+  match c:
+    case Line.Cut{ls, r}:
+      {==}
+
+def cons.more(
+  p: List<&2, U32>,
+  ls: List<&2, List<&2, U32>>,
+  c: Line.Cut
+) -> {Line.cut.cons(p, Laws.more(ls, c)) == Laws.more(p <> ls, c) : Line.Cut}:
+  match c:
+    case Line.Cut{ms, r}:
+      {==}
+
+def front.more(
+  p: List<&2, U32>,
+  l: List<&2, U32>,
+  m: List<&2, List<&2, U32>>,
+  c: Line.Cut
+) -> {front(p, Laws.more(l <> m, c)) == Laws.more(List.append(&2, U32, p, l) <> m, c) : Line.Cut}:
+  match c:
+    case Line.Cut{ms, r}:
+      {==}
+
+def front.front(
+  p: List<&2, U32>,
+  r: List<&2, U32>,
+  c: Line.Cut
+) -> {Laws.more([], front(List.append(&2, U32, p, r), c)) == front(p, Laws.more([], front(r, c))) : Line.Cut}:
+  match c:
+    case Line.Cut{[], s}:
+      Equal.cong(List<&2, U32>, Line.Cut, x => Line.Cut{[], x},
+        List.append(&2, U32, List.append(&2, U32, p, r), s),
+        List.append(&2, U32, p, List.append(&2, U32, r, s)),
+        eq.append_assoc(p, r, s))
+    case Line.Cut{l <> +m, +s}:
+      Equal.cong(List<&2, U32>, Line.Cut, x => Line.Cut{x <> m, s},
+        List.append(&2, U32, List.append(&2, U32, p, r), l),
+        List.append(&2, U32, p, List.append(&2, U32, r, l)),
+        eq.append_assoc(p, r, l))
+
+def one.join(
+  hit: Bool,
+  b: U32,
+  a: Line.Cut,
+  c: Line.Cut
+) -> {one(hit, b, join(a, c)) == join(one(hit, b, a), c) : Line.Cut}:
+  match hit a:
+    case True{} Line.Cut{ls, r}:
+      cons.more([b], ls, front(r, c))
+    case False{} Line.Cut{[], r}:
+      Equal.sym(Line.Cut, Laws.more([], front(b <> r, c)),
+        front([b], Laws.more([], front(r, c))), front.front([b], r, c))
+    case False{} Line.Cut{l <> m, r}:
+      front.more([b], l, m, front(r, c))
+
+# the cut of bytes after others is the two cuts joined
+def cut.join(
+  bs: List<&2, U32>,
+  +xs: List<&2, U32>
+) -> {Line.cut(List.append(&2, U32, bs, xs)) == join(Line.cut(bs), Line.cut(xs)) : Line.Cut}:
+  match bs:
+    case []:
+      Equal.sym(Line.Cut, Laws.more([], front([], Line.cut(xs))), Line.cut(xs),
+        Equal.trans(Line.Cut, Laws.more([], front([], Line.cut(xs))),
+          front([], Line.cut(xs)), Line.cut(xs), more.nil(front([],
+          Line.cut(xs))), front.nil(Line.cut(xs))))
+    case +b <> +t:
+      Equal.trans(Line.Cut, Line.cut(b <> List.append(&2, U32, t, xs)),
+        one(Line.nl(b), b, Line.cut(List.append(&2, U32, t, xs))),
+        join(Line.cut(b <> t), Line.cut(xs)), step(b, List.append(&2, U32, t,
+        xs)), Equal.trans(Line.Cut, one(Line.nl(b), b, Line.cut(List.append(&2,
+        U32, t, xs))), one(Line.nl(b), b, join(Line.cut(t), Line.cut(xs))),
+        join(Line.cut(b <> t), Line.cut(xs)), Equal.cong(Line.Cut, Line.Cut,
+        x => one(Line.nl(b), b, x), Line.cut(List.append(&2, U32, t, xs)),
+        join(Line.cut(t), Line.cut(xs)), cut.join(t, xs)), Equal.trans(Line.Cut,
+        one(Line.nl(b), b, join(Line.cut(t), Line.cut(xs))),
+        join(one(Line.nl(b), b, Line.cut(t)), Line.cut(xs)),
+        join(Line.cut(b <> t), Line.cut(xs)), one.join(Line.nl(b), b,
+        Line.cut(t), Line.cut(xs)), Equal.cong(Line.Cut, Line.Cut,
+        x => join(x, Line.cut(xs)), one(Line.nl(b), b, Line.cut(t)),
+        Line.cut(b <> t), Equal.sym(Line.Cut, Line.cut(b <> t),
+        one(Line.nl(b), b, Line.cut(t)), step(b, t))))))
+
+# what is held, and bytes after it, are the held bytes and those
+def joined.append(
+  held: List<&2, List<&2, U32>>,
+  +x: List<&2, U32>
+) -> {Line.joined(held, x) == List.append(&2, U32, Line.joined(held, []), x) : List<&2, U32>}:
+  match held:
+    case []:
+      {==}
+    case +p <> +r:
+      n = Equal.sym(List<&2, U32>, List.append(&2, U32, p, []), p,
+        eq.append_nil(p))
+      %n : {Line.joined(r, List.append(&2, U32, p, x)) == List.append(&2, U32,
+        Line.joined(r, _), x) : List<&2, U32>}
+      i = Equal.sym(List<&2, U32>, Line.joined(r, p), List.append(&2, U32,
+        Line.joined(r, []), p), joined.append(r, p))
+      %i : {Line.joined(r, List.append(&2, U32, p, x)) == List.append(&2, U32,
+        _, x) : List<&2, U32>}
+      Equal.trans(List<&2, U32>, Line.joined(r, List.append(&2, U32, p, x)),
+        List.append(&2, U32, Line.joined(r, []), List.append(&2, U32, p, x)),
+        List.append(&2, U32, List.append(&2, U32, Line.joined(r, []), p), x),
+        joined.append(r, List.append(&2, U32, p, x)), Equal.sym(List<&2, U32>,
+        List.append(&2, U32, List.append(&2, U32, Line.joined(r, []), p), x),
+        List.append(&2, U32, Line.joined(r, []), List.append(&2, U32, p, x)),
+        eq.append_assoc(Line.joined(r, []), p, x)))
+
+def fed.held(fed: Line.Fed) -> List<&2, List<&2, U32>>:
+  match fed:
+    case Line.Fed{lines, held}:
+      held
+
+# what a read whose bytes are cut so leaves held
+def kept(held: List<&2, List<&2, U32>>, c: Line.Cut) -> List<&2, List<&2, U32>>:
+  fed.held(Line.feed.of(held, c))
+
+def reads.step(
+  +c: Line.Cut,
+  +held: List<&2, List<&2, U32>>,
+  +rest: List<&2, List<&2, U32>>,
+  +x: Line.Cut,
+  e: {Laws.reads(rest, kept(held, c)) == front(Line.joined(kept(held, c), []), x) : Line.Cut}
+) -> {Laws.reads.at(Line.feed.of(held, c), got => Laws.reads(rest, got))
+  == front(Line.joined(held, []), join(c, x)) : Line.Cut}:
+  match c:
+    case Line.Cut{[], +r}:
+      f = Equal.sym(Line.Cut, Laws.reads(rest, r <> held),
+        front(Line.joined(held, List.append(&2, U32, r, [])), x), e)
+      %f : {Laws.more([], _) == front(Line.joined(held, []), Laws.more([],
+        front(r, x))) : Line.Cut}
+      n = Equal.sym(List<&2, U32>, List.append(&2, U32, r, []), r,
+        eq.append_nil(r))
+      %n : {Laws.more([], front(Line.joined(held, _), x))
+        == front(Line.joined(held, []), Laws.more([], front(r, x))) : Line.Cut}
+      j = Equal.sym(List<&2, U32>, Line.joined(held, r), List.append(&2, U32,
+        Line.joined(held, []), r), joined.append(held, r))
+      %j : {Laws.more([], front(_, x)) == front(Line.joined(held, []),
+        Laws.more([], front(r, x))) : Line.Cut}
+      front.front(Line.joined(held, []), r, x)
+    case Line.Cut{+l <> +m, +r}:
+      f = Equal.sym(Line.Cut, Laws.reads(rest, [r]), front(List.append(&2, U32,
+        r, []), x), e)
+      %f : {Laws.more(Line.joined(held, l) <> m, _) == front(Line.joined(held,
+        []), Laws.more(l <> m, front(r, x))) : Line.Cut}
+      n = Equal.sym(List<&2, U32>, List.append(&2, U32, r, []), r,
+        eq.append_nil(r))
+      %n : {Laws.more(Line.joined(held, l) <> m, front(_, x))
+        == front(Line.joined(held, []), Laws.more(l <> m, front(r, x)))
+        : Line.Cut}
+      j = Equal.sym(List<&2, U32>, Line.joined(held, l), List.append(&2, U32,
+        Line.joined(held, []), l), joined.append(held, l))
+      %j : {Laws.more(_ <> m, front(r, x)) == front(Line.joined(held, []),
+        Laws.more(l <> m, front(r, x))) : Line.Cut}
+      Equal.sym(Line.Cut, front(Line.joined(held, []), Laws.more(l <> m,
+        front(r, x))), Laws.more(List.append(&2, U32, Line.joined(held, []), l)
+        <> m, front(r, x)), front.more(Line.joined(held, []), l, m, front(r,
+        x)))
+
+# reads after bytes held are the cut of the held bytes and all the others
+def reads.held(
+  chunks: List<&2, List<&2, U32>>,
+  +held: List<&2, List<&2, U32>>
+) -> {Laws.reads(chunks, held) == front(Line.joined(held, []), Line.cut(Laws.flat(chunks))) : Line.Cut}:
+  match chunks:
+    case []:
+      Equal.cong(List<&2, U32>, Line.Cut, x => Line.Cut{[], x},
+        Line.joined(held, []), List.append(&2, U32, Line.joined(held, []), []),
+        Equal.sym(List<&2, U32>, List.append(&2, U32, Line.joined(held, []),
+        []), Line.joined(held, []), eq.append_nil(Line.joined(held, []))))
+    case +bs <> +rest:
+      j = Equal.sym(Line.Cut, Line.cut(List.append(&2, U32, bs,
+        Laws.flat(rest))), join(Line.cut(bs), Line.cut(Laws.flat(rest))),
+        cut.join(bs, Laws.flat(rest)))
+      %j : {Laws.reads.at(Line.feed(held, bs), got => Laws.reads(rest, got))
+        == front(Line.joined(held, []), _) : Line.Cut}
+      reads.step(Line.cut(bs), held, rest, Line.cut(Laws.flat(rest)),
+        reads.held(rest, kept(held, Line.cut(bs))))
+
+def Laws.feed_reads(chunks):
+  Equal.trans(Line.Cut, Laws.reads(chunks, []), front([],
+    Line.cut(Laws.flat(chunks))), Line.cut(Laws.flat(chunks)),
+    reads.held(chunks, []), front.nil(Line.cut(Laws.flat(chunks))))
