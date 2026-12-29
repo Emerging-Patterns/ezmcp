@@ -50,6 +50,7 @@ import ./proofs/SchemasMappedToJsonSchema.bend as PSchemasMappedToJsonSchema
 import ./proofs/StreamKeepsNegotiatedRevision.bend as PStreamKeepsNegotiatedRevision
 import ./proofs/StructuredResultsCarryText.bend as PStructuredResultsCarryText
 import ./proofs/ToolNamesFromOperations.bend as PToolNamesFromOperations
+import ./proofs/ToolNamesUnique.bend as PToolNamesUnique
 import ./proofs/ToolResultsHoldContent.bend as PToolResultsHoldContent
 import ./proofs/ToolsListGivesTable.bend as PToolsListGivesTable
 import ./proofs/UnknownMethodsNotFound.bend as PUnknownMethodsNotFound

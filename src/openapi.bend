@@ -1039,16 +1039,6 @@ def paths(ps: List<&2, Mem()>, +doc: Value.Json) -> List<&2, Op>:
         Json.items(dereferenced(doc, Json.get(it, "parameters")))),
         paths(rest, doc))
 
-# every operation of a document, in the order of its paths (`paths`)
-def ops(+doc: Value.Json) -> List<&2, Op>:
-  paths(members(Json.get(doc, "paths")), doc)
-
-# an operation's tool
-def tool(oper: Op) -> Server.ToolSpec:
-  match oper:
-    case Op{name, description, input, method, path, params, media}:
-      Server.ToolSpec{name, description, input}
-
 # an operation's tool name
 def name(oper: Op) -> String:
   match oper:
@@ -1060,6 +1050,103 @@ def renamed(oper: Op, to: String) -> Op:
   match oper:
     case Op{name, description, input, method, path, params, media}:
       Op{to, description, input, method, path, params, media}
+
+# operations' tool names, in order
+def names(opers: List<&2, Op>) -> List<&2, String>:
+  match opers:
+    case []:
+      []
+    case one <> rest:
+      name(one) <> names(rest)
+
+# whether a name is one of `used`
+def taken(used: List<&2, String>, +name: String) -> Bool:
+  List.contains(~String, ~String.eq, used, name)
+
+def fresh.at(hit: Bool, name: String, next: Unit -> String) -> String:
+  match hit:
+    case True{}:
+      next(Unit{})
+    case False{}:
+      name
+
+def fresh.go(
+  tries: Nat,
+  +n: Nat,
+  +name: String,
+  +used: List<&2, String>
+) -> String:
+  match tries:
+    case 0n:
+      name ++ "_" ++ String.concat(used)
+    case 1n+left:
+      +one = name ++ "_" ++ Nat.show(n)
+      fresh.at(taken(used, one), one,
+        _u => fresh.go(left, 1n+n, name, used))
+
+# a name that is not in `used`: the first of `name_n`, `name_` and the next
+# number, and so on that is not. A list of `k` names cannot hold the first
+# `k` + 1 of those, so the name tried last, longer than the whole list, is
+# there for the proof alone
+def fresh(+n: Nat, +name: String, +used: List<&2, String>) -> String:
+  fresh.go(1n+List.length(&2, String, used), n, name, used)
+
+def times.at(hit: Bool, rest: Nat) -> Nat:
+  match hit:
+    case True{}:
+      1n+rest
+    case False{}:
+      rest
+
+# how many times a name is in a list
+def times(xs: List<&2, String>, +name: String) -> Nat:
+  match xs:
+    case []:
+      0n
+    case one <> rest:
+      times.at(String.eq(one, name), times(rest, name))
+
+def unique.at(
+  dup: Bool,
+  +one: Op,
+  rest: List<&2, Op>,
+  used: List<&2, String>,
+  seen: List<&2, String>
+) -> Op:
+  match dup:
+    case False{}:
+      one
+    case True{}:
+      renamed(one, fresh(1n+times(seen, name(one)), name(one),
+        List.append(&2, String, used, names(rest))))
+
+# operations each under a name of its own, after some whose names were
+# `seen` and are now `used`: an operation whose name is not taken keeps it;
+# the second of a name gets `name_2`, the third `name_3` and so on, or the
+# next number whose name (`fresh`) no operation has, before it or after
+def unique(
+  opers: List<&2, Op>,
+  +used: List<&2, String>,
+  +seen: List<&2, String>
+) -> List<&2, Op>:
+  match opers:
+    case []:
+      []
+    case +one <> +rest:
+      +got = unique.at(taken(used, name(one)), one, rest, used, seen)
+      got <> unique(rest, name(got) <> used, name(one) <> seen)
+
+# every operation of a document, in the order of its paths (`paths`), each
+# under a name of its own (`unique`): a tool is called by its name, so with
+# two of one name a call would be the wrong request
+def ops(+doc: Value.Json) -> List<&2, Op>:
+  unique(paths(members(Json.get(doc, "paths")), doc), [], [])
+
+# an operation's tool
+def tool(oper: Op) -> Server.ToolSpec:
+  match oper:
+    case Op{name, description, input, method, path, params, media}:
+      Server.ToolSpec{name, description, input}
 
 # --- calls ---
 

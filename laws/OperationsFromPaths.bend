@@ -28,18 +28,20 @@
 # `paths` in order, that Path Item's operations: one for each of those eight
 # methods, in that order, whose member is an object, and none for any other
 # member (a missing method, `summary`, `servers`, `parameters`, an
-# extension). An object's members are read in order, and the object they
+# extension); each is under a name of its own (laws/ToolNamesUnique.bend).
+# An object's members are read in order, and the object they
 # make reads back as the same members
 import Base
 import ezjson@1.5.0.0/main.bend as Json
 import ezjson@1.5.0.0/src/value.bend as Value
 import ../src/openapi.bend as Openapi
 
-# LAW: a document's operations are those of its paths' Path Items, in order
+# LAW: a document's operations are those of its paths' Path Items, in order,
+# each under a name of its own (laws/ToolNamesUnique.bend)
 law oas_ops:
   for +doc: Value.Json
-  {Openapi.ops(doc) == Openapi.paths(Openapi.members(Json.get(doc, "paths")),
-    doc) : List<&2, Openapi.Op>}
+  {Openapi.ops(doc) == Openapi.unique(Openapi.paths(Openapi.members(
+    Json.get(doc, "paths")), doc), [], []) : List<&2, Openapi.Op>}
 
 # LAW: a path's operations come first, then the other paths', each path's
 # for the methods in order, after its parameters with references followed

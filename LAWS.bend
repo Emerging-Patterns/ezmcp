@@ -118,6 +118,7 @@ import ./laws/SchemasMappedToJsonSchema.bend as SchemasMappedToJsonSchema
 import ./laws/StreamKeepsNegotiatedRevision.bend as StreamKeepsNegotiatedRevision
 import ./laws/StructuredResultsCarryText.bend as StructuredResultsCarryText
 import ./laws/ToolNamesFromOperations.bend as ToolNamesFromOperations
+import ./laws/ToolNamesUnique.bend as ToolNamesUnique
 import ./laws/ToolResultsHoldContent.bend as ToolResultsHoldContent
 import ./laws/ToolsListGivesTable.bend as ToolsListGivesTable
 import ./laws/UnknownMethodsNotFound.bend as UnknownMethodsNotFound
