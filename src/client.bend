@@ -47,18 +47,36 @@ def headers(+version: String) -> List<&2, Http.Header>:
 def is.sse(+ctype: String) -> Bool:
   String.starts_with(String.to_lower(String.trim(ctype)), "text/event-stream")
 
-# a reply body's JSON text: an event stream's last data, else the body
-def body(sse: Bool, +text: String) -> String:
+def first.at(got: Rpc.Reply, next: Rpc.Reply -> Rpc.Reply) -> Rpc.Reply:
+  match got:
+    case Rpc.Unread{why}:
+      next(Rpc.Unread{why})
+    case other:
+      other
+
+# the first of a stream's messages that is a reply; the server may send
+# notifications and requests of its own beside it. With none, `last`, or
+# why the last message is no reply
+def first(messages: List<&2, String>, last: Rpc.Reply) -> Rpc.Reply:
+  match messages:
+    case []:
+      last
+    case one <> +rest:
+      first.at(Rpc.read(one), why => first(rest, why))
+
+# what a reply's body says: an event stream's first reply, else the body
+# read as one
+def body(sse: Bool, text: String) -> Rpc.Reply:
   match sse:
     case True{}:
-      Sse.last(text)
+      first(Sse.messages(text), Rpc.Unread{"the event stream has no message"})
     case False{}:
-      text
+      Rpc.read(text)
 
 def took.ok(+ctype: String, text: String, ok: Bool, +status: U32) -> Rpc.Reply:
   match ok:
     case True{}:
-      Rpc.read(body(is.sse(ctype), text))
+      body(is.sse(ctype), text)
     case False{}:
       Rpc.Unread{"HTTP " ++ U32.show(status) ++ ": " ++ text}
 
