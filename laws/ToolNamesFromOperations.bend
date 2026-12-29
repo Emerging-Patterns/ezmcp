@@ -7,7 +7,9 @@
 # name made from its method and path (openapi-mcp-generator's
 # `generateOperationId`), with each character other than an ASCII letter, a
 # digit, `_` and `-` written as `_`, one for one, so the name keeps its
-# length (`.` too, as openapi-mcp-generator writes it). `tool` is exactly
+# length (`.` too, as openapi-mcp-generator writes it). A document's
+# operation whose name an earlier one has gets a number after it
+# (laws/ToolNamesUnique.bend). `tool` is exactly
 # the operation's name, description and input schema, `name` its name, and
 # `renamed` changes the name and nothing else
 import Base

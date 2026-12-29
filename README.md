@@ -204,7 +204,8 @@ srv = Mcp.server("pets", "1.0.0", "", tools(ops))  # openapi.tool of each
 
 A tool is named by its operationId (sanitized to `[A-Za-z0-9_-]`, or
 one made from the method and path when there is none, `PostPets` for
-`POST /pets`) and described by its description or
+`POST /pets`; a second operation of that name is `PostPets_2`, so each tool
+can be called) and described by its description or
 summary; its input schema has a property for each path, query and header
 parameter and a `requestBody` property for a JSON or text body, with
 local references (`#/...`) followed. In the runner, `openapi.check(op,
