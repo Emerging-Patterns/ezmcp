@@ -1,7 +1,7 @@
 # proofs of laws/BatchesActInOrder.bend
 import Base
-import ezjson@1.5.0.0/main.bend as Json
-import ezjson@1.5.0.0/src/value.bend as Value
+import ezjson@1.6.0.0/main.bend as Json
+import ezjson@1.6.0.0/src/value.bend as Value
 import ../src/rpc.bend as Rpc
 import ../src/server.bend as Server
 import ../laws/BatchesActInOrder.bend as Laws
@@ -11,7 +11,7 @@ def Laws.batches_oldest(_rev):
   {==}
 
 def Laws.batch_turn(srv, items):
-  f = Equal.sym(List<&2, Value.Json>, Value.items.go(Value.arr.go(items)),
+  f = Equal.sym(List<&2, Value.Json>, Value.items(Value.arr(items)),
     items, M1.eq.items_arr(items))
   %f : {Server.Turn{Server.batch(srv, _), "2025-03-26"}
     == Server.Turn{Server.batch(srv, items), "2025-03-26"} : Server.Turn}
