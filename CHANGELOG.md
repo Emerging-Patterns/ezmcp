@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.11.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.10.0...v0.11.0) (2026-12-29)
+
+
+### Bug Fixes
+
+* `result.json` of an array no longer breaks the client's call ([4c91dab](https://github.com/Emerging-Patterns/ezmcp/commit/4c91dab02fcd5493f0b4598fcf0717f46da7a948))
+* a path argument of `..` or "" no longer calls another operation ([bcb20b9](https://github.com/Emerging-Patterns/ezmcp/commit/bcb20b99ca580e9a80f719c11e2854a288fdde17))
+* a stdio server run without a build answers before it waits ([fd230fc](https://github.com/Emerging-Patterns/ezmcp/commit/fd230fcd24379a908250ec66b11c7eeeeeddfb3e))
+* an OpenAPI body with no schema no longer hides every tool ([ae3f078](https://github.com/Emerging-Patterns/ezmcp/commit/ae3f078bbe0e271f66d1f0aeb885ed51dd61610a))
+* two operations of an OpenAPI document no longer share a tool name ([b6ea61c](https://github.com/Emerging-Patterns/ezmcp/commit/b6ea61c9379d780e516707b9d6b640907b046858))
+
 ## [0.10.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.9.0...v0.10.0) (2026-12-28)
 
 
