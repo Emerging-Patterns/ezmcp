@@ -46,6 +46,7 @@ import ./proofs/RepliesCarryRequestId.bend as PRepliesCarryRequestId
 import ./proofs/RepliesHaveResultOrError.bend as PRepliesHaveResultOrError
 import ./proofs/RequestBodyBecomesProperty.bend as PRequestBodyBecomesProperty
 import ./proofs/RequestsCarryValidId.bend as PRequestsCarryValidId
+import ./proofs/ReservedHeadersIgnored.bend as PReservedHeadersIgnored
 import ./proofs/ResponsesGetNoReply.bend as PResponsesGetNoReply
 import ./proofs/RevisionFromVersionHeader.bend as PRevisionFromVersionHeader
 import ./proofs/SchemasMappedToJsonSchema.bend as PSchemasMappedToJsonSchema

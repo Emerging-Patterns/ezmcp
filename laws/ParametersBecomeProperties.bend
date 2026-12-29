@@ -1,15 +1,15 @@
 # `oas/v3.1.0#parameter-object`: name is "REQUIRED. The name of the
-# parameter"; required "Determines whether this parameter is mandatory. If
-# the parameter location is "path", this property is REQUIRED and its value
-# MUST be true"; schema is "The schema defining the type used for the
-# parameter". A parameter whose `name` is a non-empty string and whose
-# `schema` is an object or `true` is the input property of that name
+# parameter"; required "Determines whether this parameter is mandatory. If the
+# parameter location is "path", this property is REQUIRED and its value MUST
+# be true"; schema is "The schema defining the type used for the parameter". A
+# parameter whose `name` is a non-empty string and whose `schema` is an object
+# or `true` is the input property of that name
 # (laws/SchemasMappedToJsonSchema.bend's schema; its `description` the
 # parameter's when that is a non-empty string, in its place or last), set in
-# the place of a property of that name or last, and its name is added last
-# to `required` when its `required` is `true`; any other parameter adds
-# nothing. The schema `true` is `{}`, which allows what it does
-# (laws/InputPropertiesAreObjects.bend)
+# the place of a property of that name or last, and its name is added last to
+# `required` when its `required` is `true`; any other parameter adds nothing,
+# nor does one to ignore (laws/ReservedHeadersIgnored.bend). The schema `true`
+# is `{}`, which allows what it does (laws/InputPropertiesAreObjects.bend)
 import Base
 import ezjson@1.5.0.0/main.bend as Json
 import ezjson@1.5.0.0/src/value.bend as Value

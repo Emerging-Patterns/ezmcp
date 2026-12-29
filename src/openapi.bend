@@ -884,6 +884,33 @@ def params.merge(
     case one <> rest:
       params.merge(rest, params.put(ps, one))
 
+# whether a header field is one a parameter has no say in: `Accept`,
+# `Content-Type` or `Authorization`, in letters of either case
+def reserved(name: String) -> Bool:
+  List.contains(~String, ~String.eq, ["accept", "content-type",
+    "authorization"], String.to_lower(name))
+
+# whether a Parameter Object is one to ignore: a header parameter of a
+# `reserved` name
+def ignored(+one: Value.Json) -> Bool:
+  Bool.and(String.eq(str.at(one, "in"), "header"), reserved(str.at(one,
+    "name")))
+
+def usable.at(skip: Bool, one: Value.Json, rest: List<&2, Value.Json>) -> List<&2, Value.Json>:
+  match skip:
+    case True{}:
+      rest
+    case False{}:
+      one <> rest
+
+# parameters less the ones to ignore (`ignored`), in order
+def usable(ps: List<&2, Value.Json>) -> List<&2, Value.Json>:
+  match ps:
+    case []:
+      []
+    case +one <> rest:
+      usable.at(ignored(one), one, usable(rest))
+
 # where a parameter goes, from its `in`
 def place(+loc: String) -> Place:
   Bool.pick(Place, String.eq(loc, "path"), InPath{},
@@ -1106,7 +1133,7 @@ def op(
   +oper: Value.Json
 ) -> Op:
   +own = parameters(doc, oper)
-  +ps = params.merge(own, ips)
+  +ps = usable(params.merge(own, ips))
   +body = Json.get(oper, "requestBody")
   +rb = dereferenced(doc, body)
   +mt = media.of(rb, Json.is_obj(rb))

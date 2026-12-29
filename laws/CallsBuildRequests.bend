@@ -14,7 +14,8 @@
 # the segment before it, so the call would be another operation's); a
 # query parameter adds `name=text`, an array one such pair for each item
 # that is not null; a header parameter is a header field of its name in
-# lower case and its text; a cookie parameter is not sent. A value's text is
+# lower case and its text (laws/ReservedHeadersIgnored.bend says which are
+# none); a cookie parameter is not sent. A value's text is
 # a string itself, a number its text, a boolean `true` or `false`, an array
 # its items' texts joined by `,`, anything else its JSON. The target is the
 # path, then `?` and the pairs form-encoded when there are any; the header
