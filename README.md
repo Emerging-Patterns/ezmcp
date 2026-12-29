@@ -16,13 +16,13 @@ ezmcp is built and checked on the Bend [flake.nix](flake.nix) pins.
 
 <!-- x-release-please-start-version -->
 ```
-import ezmcp@0.13.0.0/main.bend as Mcp
+import ezmcp@0.14.0.0/main.bend as Mcp
 ```
 <!-- x-release-please-end -->
 
 <!-- x-release-please-start-version -->
 To pin it by content instead, import `0x<hash>/main.bend`, with the hash
-<https://hub.bend-lang.com/name/ezmcp@0.13.0.0> answers with.
+<https://hub.bend-lang.com/name/ezmcp@0.14.0.0> answers with.
 <!-- x-release-please-end -->
 
 Or with [ez](https://github.com/Emerging-Patterns/ez), which records the
@@ -60,9 +60,9 @@ only for a tool the table names.
 <!-- x-release-please-start-version -->
 ```
 import Base
-import ezmcp@0.13.0.0/main.bend as Mcp
-import ezmcp@0.13.0.0/src/rpc.bend as Rpc
-import ezmcp@0.13.0.0/src/server.bend as Server
+import ezmcp@0.14.0.0/main.bend as Mcp
+import ezmcp@0.14.0.0/src/rpc.bend as Rpc
+import ezmcp@0.14.0.0/src/server.bend as Server
 # x-release-please-end
 import ezjson@1.7.0.0/main.bend as Json
 import ezjson@1.7.0.0/src/value.bend as Value

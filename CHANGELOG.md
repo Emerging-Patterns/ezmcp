@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.13.0...v0.14.0) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** ezjson 1.7.0 and ezhttp 0.36.0 ([#51](https://github.com/Emerging-Patterns/ezmcp/issues/51)) ([bd2cf1d](https://github.com/Emerging-Patterns/ezmcp/commit/bd2cf1d66eb603d2db08078e0e083725f5e88444))
+
 ## [0.13.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.12.0...v0.13.0) (2026-12-29)
 
 
