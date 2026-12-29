@@ -8,8 +8,8 @@
 # parameter's when that is a non-empty string, in its place or last), set in
 # the place of a property of that name or last, and its name is added last
 # to `required` when its `required` is `true`; any other parameter adds
-# nothing. A schema with a description to set that is not an object is left
-# as it is
+# nothing. The schema `true` is `{}`, which allows what it does
+# (laws/InputPropertiesAreObjects.bend)
 import Base
 import ezjson@1.5.0.0/main.bend as Json
 import ezjson@1.5.0.0/src/value.bend as Value
@@ -22,8 +22,8 @@ law oas_param_put:
   for props: List<&2, Openapi.Mem()>
   for req: List<&2, String>
   {Openapi.input.param.of(Some{name}, True{}, one, Openapi.In{props, req})
-    == Openapi.In{Openapi.put(props, name, Openapi.described(Openapi.schema(
-      Json.get(one, "schema")), Openapi.full(Json.as_str(Json.get(one,
+    == Openapi.In{Openapi.put(props, name, Openapi.described(Openapi.property(
+      Openapi.schema(Json.get(one, "schema"))), Openapi.full(Json.as_str(Json.get(one,
       "description"))))), Openapi.need(req, name, Openapi.is_true(Json.get(one,
       "required")))} : Openapi.In}
 
