@@ -80,6 +80,14 @@
               BEND_LIB = ez.bendLib ./ez.lock.toml;
               BEND_NO_TELEMETRY = "1";
             } ''
+              # whether what is piped in has a line that grep finds. All of it is
+              # read first: `grep -q` stops at its find, and with pipefail a
+              # writer that has more to say then fails a check that is right
+              has() {
+                local all
+                all=$(cat)
+                grep -q "$@" <<< "$all" || { echo "not found: $*" >&2; return 1; }
+              }
               export HOME=$TMPDIR CC=${llvm.clang}/bin/clang
               cp -r ${self} src && chmod -R u+w src && cd src/examples/demo
               bend main.bend -o demo
@@ -91,13 +99,13 @@
               nope='{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"nope"}}'
               refused='{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"echo","arguments":{"text":3}}}'
               check() {
-                echo "$1" | grep -qF '"id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}}' || exit 1
-                echo "$1" | grep -qF '"name":"add","description":"Add two integers"' || exit 1
-                echo "$1" | grep -qF '"id":3,"result":{"content":[{"type":"text","text":"{\"sum\":42}"}],"structuredContent":{"sum":42},"isError":false}' || exit 1
-                echo "$1" | grep -qF '"id":4,"result":{"content":[{"type":"text","text":"add: a and b must be non-negative integers"}],"isError":true}' || exit 1
-                echo "$1" | grep -qF '"id":5,"error":{"code":-32602,"message":"Unknown tool: nope"}' || exit 1
-                echo "$1" | grep -qF '"id":null,"error":{"code":-32700,"message":"Parse error"}' || exit 1
-                echo "$1" | grep -qF '"id":6,"error":{"code":-32602,"message":"echo: text must be a string"}' || exit 1
+                echo "$1" | has -F '"id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}}' || exit 1
+                echo "$1" | has -F '"name":"add","description":"Add two integers"' || exit 1
+                echo "$1" | has -F '"id":3,"result":{"content":[{"type":"text","text":"{\"sum\":42}"}],"structuredContent":{"sum":42},"isError":false}' || exit 1
+                echo "$1" | has -F '"id":4,"result":{"content":[{"type":"text","text":"add: a and b must be non-negative integers"}],"isError":true}' || exit 1
+                echo "$1" | has -F '"id":5,"error":{"code":-32602,"message":"Unknown tool: nope"}' || exit 1
+                echo "$1" | has -F '"id":null,"error":{"code":-32700,"message":"Parse error"}' || exit 1
+                echo "$1" | has -F '"id":6,"error":{"code":-32602,"message":"echo: text must be a string"}' || exit 1
               }
               got=$(printf '%s\n' "$init" "$note" "" "$list" "$add" "$bad" "$nope" '{oops' "$refused" | ./demo stdio)
               echo "$got"
@@ -107,11 +115,11 @@
               batch='[{"jsonrpc":"2.0","method":"notifications/initialized"},{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"add","arguments":{"a":1,"b":2}}},{"jsonrpc":"2.0","id":8,"method":"ping"}]'
               got=$(printf '%s\n' "$old" "$batch" '[]' | ./demo stdio)
               echo "$got"
-              echo "$got" | grep -qF '"protocolVersion":"2025-03-26"' || exit 1
-              echo "$got" | grep -qxF '[{"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"{\"sum\":3}"}],"isError":false}},{"jsonrpc":"2.0","id":8,"result":{}}]' || exit 1
-              echo "$got" | grep -qF '"id":null,"error":{"code":-32600,"message":"Invalid Request: empty batch"}' || exit 1
+              echo "$got" | has -F '"protocolVersion":"2025-03-26"' || exit 1
+              echo "$got" | has -xF '[{"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"{\"sum\":3}"}],"isError":false}},{"jsonrpc":"2.0","id":8,"result":{}}]' || exit 1
+              echo "$got" | has -F '"id":null,"error":{"code":-32600,"message":"Invalid Request: empty batch"}' || exit 1
               got=$(printf '%s\n' "$init" "$batch" | ./demo stdio)
-              echo "$got" | grep -qF '"id":null,"error":{"code":-32600,"message":"Invalid Request: not a JSON-RPC object"}' || exit 1
+              echo "$got" | has -F '"id":null,"error":{"code":-32600,"message":"Invalid Request: not a JSON-RPC object"}' || exit 1
               # a client waits for each reply before its next message, so a
               # reply is out before the server waits for more, on the C lane
               # and on the JS one
@@ -142,23 +150,23 @@
               http=$(for b in "$init" "$note" "$list" "$add" "$bad" "$nope" '{oops' "$refused"; do post "$b"; done)
               echo "$http"
               check "$http"
-              echo "$http" | grep -qx ' 202' || exit 1
-              echo "$http" | grep -q 'Parse error"}} 400$' || exit 1
+              echo "$http" | has -x ' 202' || exit 1
+              echo "$http" | has 'Parse error"}} 400$' || exit 1
               [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18765/mcp)" = 405 ] || exit 1
               b=$(bare "$batch"); echo "$b"
-              echo "$b" | grep -qF '{"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"{\"sum\":3}"}],"isError":false}}' || exit 1
-              echo "$b" | grep -q '}] 200$' || exit 1
+              echo "$b" | has -F '{"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"{\"sum\":3}"}],"isError":false}}' || exit 1
+              echo "$b" | has '}] 200$' || exit 1
               [ "$(bare '[{"jsonrpc":"2.0","method":"notifications/initialized"}]')" = ' 202' ] || exit 1
-              post "$add" 2025-11-25 | grep -qF '"structuredContent":{"sum":42}' || exit 1
-              post "$add" 2026-07-28 | grep -q ' 400$' || exit 1
+              post "$add" 2025-11-25 | has -F '"structuredContent":{"sum":42}' || exit 1
+              post "$add" 2026-07-28 | has ' 400$' || exit 1
               kill $demo
               # the context-carrying serves hand the prefix to the runner
               echo1='{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"echo","arguments":{"text":"hi"}}}'
-              printf '%s\n' "$echo1" | ./demo stdio '> ' | grep -qF '"text":"> hi"' || exit 1
+              printf '%s\n' "$echo1" | ./demo stdio '> ' | has -F '"text":"> hi"' || exit 1
               ./demo http 18766 3 'H: ' &
               ctxd=$!
               for i in $(seq 50); do curl -s -o /dev/null http://127.0.0.1:18766/ && break; sleep 0.1; done
-              curl -s -H 'MCP-Protocol-Version: 2025-06-18' -d "$echo1" http://127.0.0.1:18766/mcp | grep -qF '"text":"H: hi"' || exit 1
+              curl -s -H 'MCP-Protocol-Version: 2025-06-18' -d "$echo1" http://127.0.0.1:18766/mcp | has -F '"text":"H: hi"' || exit 1
               [ "$(curl -s -o /dev/null -w '%{http_code}' -d '{oops' http://127.0.0.1:18766/mcp)" = 400 ] || exit 1
               wait $ctxd
               ./demo http 18765 100 &
@@ -168,23 +176,23 @@
               # checked and turned into its request, served with serve_from
               cd ../openapi
               bend main.bend -o openapi
-              ./openapi list | grep -qF '{"name":"get_pet","description":"One pet","inputSchema":{"type":"object","properties":{"pet_id":{"type":"number"}' || exit 1
-              ./openapi list | grep -qF '"name":{"type":["string","null"]},"age":{"type":"number"}},"required":["name"],"description":"The JSON request body."}' || exit 1
-              ./openapi list | grep -qF '{"name":"PostPets","description":"Executes POST /pets"' || exit 1
-              ./openapi call get_pet '{"pet_id":7,"fields":["a b","c"],"X-Trace":"t1"}' | grep -qF '"text":"GET /pets/7?fields=a+b&fields=c\nAccept: application/json\nx-trace: t1"' || exit 1
-              ./openapi call pets_update '{"pet_id":5,"requestBody":{"name":"Rex"}}' | grep -qF '"text":"PUT /pets/5\nAccept: application/json\nContent-Type: application/json\n\n{\"name\":\"Rex\"}"' || exit 1
-              ./openapi call get_pet '{}' | grep -qF '"error":{"code":-32602,"message":"Invalid arguments for tool '"'"'get_pet'"'"': pet_id: Required"}' || exit 1
+              ./openapi list | has -F '{"name":"get_pet","description":"One pet","inputSchema":{"type":"object","properties":{"pet_id":{"type":"number"}' || exit 1
+              ./openapi list | has -F '"name":{"type":["string","null"]},"age":{"type":"number"}},"required":["name"],"description":"The JSON request body."}' || exit 1
+              ./openapi list | has -F '{"name":"PostPets","description":"Executes POST /pets"' || exit 1
+              ./openapi call get_pet '{"pet_id":7,"fields":["a b","c"],"X-Trace":"t1"}' | has -F '"text":"GET /pets/7?fields=a+b&fields=c\nAccept: application/json\nx-trace: t1"' || exit 1
+              ./openapi call pets_update '{"pet_id":5,"requestBody":{"name":"Rex"}}' | has -F '"text":"PUT /pets/5\nAccept: application/json\nContent-Type: application/json\n\n{\"name\":\"Rex\"}"' || exit 1
+              ./openapi call get_pet '{}' | has -F '"error":{"code":-32602,"message":"Invalid arguments for tool '"'"'get_pet'"'"': pet_id: Required"}' || exit 1
               ./openapi http 18767 2 &
               oa=$!
               for i in $(seq 50); do curl -s -o /dev/null http://127.0.0.1:18767/ && break; sleep 0.1; done
-              curl -s -H 'MCP-Protocol-Version: 2025-06-18' -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_pet","arguments":{"pet_id":1}}}' http://127.0.0.1:18767/mcp | grep -qF '"text":"GET /pets/1\nAccept: application/json"' || exit 1
+              curl -s -H 'MCP-Protocol-Version: 2025-06-18' -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_pet","arguments":{"pet_id":1}}}' http://127.0.0.1:18767/mcp | has -F '"text":"GET /pets/1\nAccept: application/json"' || exit 1
               wait $oa
               cd ../client
               bend main.bend -o client
               ses=$(./client http://127.0.0.1:18765/mcp add '{"a":5,"b":6}')
               echo "$ses"
-              echo "$ses" | grep -qx 'initialized accepted: True' || exit 1
-              echo "$ses" | grep -qF 'got 3 {"content":[{"type":"text","text":"{\"sum\":11}"}]' || exit 1
+              echo "$ses" | has -x 'initialized accepted: True' || exit 1
+              echo "$ses" | has -F 'got 3 {"content":[{"type":"text","text":"{\"sum\":11}"}]' || exit 1
               kill $demo
               touch $out
             '';
