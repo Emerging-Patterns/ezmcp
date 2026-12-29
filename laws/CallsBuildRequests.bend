@@ -7,7 +7,11 @@
 # simple", explode "When style is form, the default value is true". A call's
 # request is built from each parameter whose argument is there and not null,
 # in order: a path parameter's first `{name}` is replaced by its value's
-# text percent-encoded as a path segment (ezhttp's `quote_component`); a
+# text percent-encoded as a path segment (ezhttp's `quote_component`), except
+# that a text which is empty, `.` or `..` leaves the path as it is
+# (`#parameter-object`: allowEmptyValue "is valid only for `query`
+# parameters"; RFC 3986 5.2.4 removes the segments `.` and `..`, the last with
+# the segment before it, so the call would be another operation's); a
 # query parameter adds `name=text`, an array one such pair for each item
 # that is not null; a header parameter is a header field of its name in
 # lower case and its text; a cookie parameter is not sent. A value's text is
@@ -23,6 +27,7 @@ import Base
 import ezjson@1.5.0.0/main.bend as Json
 import ezjson@1.5.0.0/src/value.bend as Value
 import ezhttp@0.33.0.0/src/http.bend as Http
+import ezhttp@0.33.0.0/src/pct.bend as Pct
 import ezhttp@0.33.0.0/src/qs.bend as Qs
 import ../src/openapi.bend as Openapi
 
@@ -50,6 +55,43 @@ law oas_req_path:
   for hs: List<&2, Http.Header>
   {Openapi.req.put(Openapi.InPath{}, name, val, Openapi.Req{path, pairs, hs})
     == Openapi.Req{Openapi.fill(path, name, val), pairs, hs} : Openapi.Req}
+
+# LAW: which is its first `{name}` replaced by the value's text, quoted
+law oas_fill:
+  for path: String
+  for +name: String
+  for val: Value.Json
+  for +text: String
+  for e: {Openapi.plain(val) == text : String}
+  for empty: {String.is_empty(text) == False{} : Bool}
+  for dot: {String.eq(text, ".") == False{} : Bool}
+  for dots: {String.eq(text, "..") == False{} : Bool}
+  {Openapi.fill(path, name, val) == Openapi.swap(path, "{" ++ name ++ "}",
+    Pct.quote(False{}, text)) : String}
+
+# LAW: an empty text fills nothing in
+law oas_fill_empty:
+  for path: String
+  for +name: String
+  for val: Value.Json
+  for e: {Openapi.plain(val) == "" : String}
+  {Openapi.fill(path, name, val) == path : String}
+
+# LAW: nor does the segment that stands for its own path
+law oas_fill_dot:
+  for path: String
+  for +name: String
+  for val: Value.Json
+  for e: {Openapi.plain(val) == "." : String}
+  {Openapi.fill(path, name, val) == path : String}
+
+# LAW: nor the one that stands for the path above
+law oas_fill_dots:
+  for path: String
+  for +name: String
+  for val: Value.Json
+  for e: {Openapi.plain(val) == ".." : String}
+  {Openapi.fill(path, name, val) == path : String}
 
 # LAW: a query parameter's pairs are added to the query
 law oas_req_query:
