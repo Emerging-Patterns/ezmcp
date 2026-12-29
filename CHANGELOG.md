@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.12.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.11.0...v0.12.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* a tool made of an operation that declares an `Authorization` header parameter no longer takes it as an argument. Add the field to the headers of `openapi.call`'s `Send` before sending it, as for any other credentials.
+
+### Bug Fixes
+
+* a long stdio message costs its length, not its square ([703ea38](https://github.com/Emerging-Patterns/ezmcp/commit/703ea3839d35085248dcf1c8d7ee67291cca0a79))
+* an error response with no id is not answered with an error ([0553e77](https://github.com/Emerging-Patterns/ezmcp/commit/0553e771e1b4561d0bdea769289ced8b234b009b))
+* an OpenAPI header parameter named Accept or Content-Type is ignored ([ad2935f](https://github.com/Emerging-Patterns/ezmcp/commit/ad2935f953fdcb3c630fa86d18a589c5cc99ce6d))
+* an OpenAPI parameter behind an encoded or indexed `$ref` is not lost ([75a319e](https://github.com/Emerging-Patterns/ezmcp/commit/75a319ef38a6cc691b6548d1064b7ae2c727393c))
+* **deps:** ezhttp 0.34.0, so one bad request no longer ends a server ([ba7bf04](https://github.com/Emerging-Patterns/ezmcp/commit/ba7bf0403cb242731eefc3033251a309daa1d36f))
+* every schema in an OpenAPI input schema is JSON Schema ([cf94267](https://github.com/Emerging-Patterns/ezmcp/commit/cf94267f0775238a69ecacc53a13b0341318db3f))
+* the client finds its reply anywhere in an event stream ([2093e92](https://github.com/Emerging-Patterns/ezmcp/commit/2093e92aae341ec80f8652a646a610dd7b98bf90))
+
 ## [0.11.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.10.0...v0.11.0) (2026-12-29)
 
 
