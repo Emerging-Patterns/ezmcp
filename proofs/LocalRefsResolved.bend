@@ -1,7 +1,7 @@
 # proofs of laws/LocalRefsResolved.bend
 import Base
-import ezjson@1.7.0.0/main.bend as Json
-import ezjson@1.7.0.0/src/value.bend as Value
+import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.8.0.0/src/value.bend as Value
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ../src/openapi.bend as Openapi
 import ../laws/LocalRefsResolved.bend as Laws
