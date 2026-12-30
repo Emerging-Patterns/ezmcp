@@ -1,8 +1,8 @@
 # proofs of laws/OldRevisionDropsStructuredContent.bend
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
-import ezjson@1.8.0.0/src/lazy.bend as Lazy
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/src/lazy.bend as Lazy
 import ../src/server.bend as Server
 import ../laws/OldRevisionDropsStructuredContent.bend as Laws
 
@@ -16,8 +16,7 @@ def without.lem.pair(
   hit: Bool,
   e: {Value.find.eq(k, key) == hit : Bool},
   ih: {Value.has.go(Server.without.go(r, key), key) == False{} : Bool}
-) -> {Value.has.go(Server.without.pair(hit, k, v, Server.without.go(r, key)),
-  key) == False{} : Bool}:
+) -> {Value.has.go(Server.without.pair(hit, k, v, Server.without.go(r, key)), key) == False{} : Bool}:
   match hit:
     case True{}:
       ih
@@ -36,8 +35,7 @@ def without.lem.bind(
   hit: Bool,
   e: {Value.span.eq(src, num, key) == hit : Bool},
   ih: {Value.has.go(Server.without.go(r, key), key) == False{} : Bool}
-) -> {Value.has.go(Server.without.bind(hit, src, num, v,
-  Server.without.go(r, key)), key) == False{} : Bool}:
+) -> {Value.has.go(Server.without.bind(hit, src, num, v, Server.without.go(r, key)), key) == False{} : Bool}:
   match hit:
     case True{}:
       ih

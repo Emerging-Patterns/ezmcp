@@ -1,4 +1,4 @@
-# every Bool, Order, String, U32 and word compares equal to itself
+# every Bool, String, U32 and word compares equal to itself
 import Base
 
 def eq.bool_cmp_self(b: Bool) -> {Bool.cmp(b, b) == EQ{} : Cmp}:
@@ -28,17 +28,12 @@ def eq.u32_cmp_self(u: U32) -> {U32.cmp(u, u) == EQ{} : Cmp}:
     case U32{+w}:
       eq.word_cmp_self(32n, w)
 
-def eq.order_self(s: String) -> {String.order.go(s, s, EQ{}) == EQ{} : Cmp}:
+# every string equals itself
+def eq.string_self(s: String) -> {String.eq(s, s) == True{} : Bool}:
   match s:
     case SNil{}:
       {==}
     case SCon{Chr{+x}, +t}:
       f = Equal.sym(Cmp, U32.cmp(x, x), EQ{}, eq.u32_cmp_self(x))
-      %f : {String.order.go(t, t, _) == EQ{} : Cmp}
-      eq.order_self(t)
-
-# every string equals itself
-def eq.string_self(s: String) -> {String.eq(s, s) == True{} : Bool}:
-  f = Equal.sym(Cmp, String.order.go(s, s, EQ{}), EQ{}, eq.order_self(s))
-  %f : {Cmp.is_eq(_) == True{} : Bool}
-  {==}
+      %f : {String.eq.go(t, t, Cmp.is_eq(_)) == True{} : Bool}
+      eq.string_self(t)

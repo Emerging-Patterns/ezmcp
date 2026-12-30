@@ -8,8 +8,8 @@
 # (an array, a string, a number, a boolean, null). Its `content` is exactly
 # one text block holding `v`'s JSON text, whatever `v` is
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ../src/server.bend as Server
 
 # LAW: an object's structured content is the object itself

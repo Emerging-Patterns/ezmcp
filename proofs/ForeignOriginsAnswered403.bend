@@ -8,8 +8,7 @@ import ./lemmas/CompareSelfEqual.bend as M1
 # an origin check whose second test held holds, whatever the first
 def eq.origin_or_true(
   hit: Bool
-) -> {Web.origin.or(hit, _u => Web.origin.or(True{}, _v => False{}))
-  == True{} : Bool}:
+) -> {Web.origin.or(hit, _u => Web.origin.or(True{}, _v => False{})) == True{} : Bool}:
   match hit:
     case True{}:
       {==}
@@ -19,8 +18,7 @@ def eq.origin_or_true(
 # a hit whose misses are false is the hit
 def eq.origin_or_or(
   hit: Bool
-) -> {Web.origin.or(Web.origin.or(hit, _u => False{}), _v => False{})
-  == hit : Bool}:
+) -> {Web.origin.or(Web.origin.or(hit, _u => False{}), _v => False{}) == hit : Bool}:
   match hit:
     case True{}:
       {==}
