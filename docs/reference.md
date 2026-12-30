@@ -96,6 +96,6 @@ Build examples on the C lane (`-o`).
 ## Guarantees & dependencies
 
 - Proved guarantees live under [laws/](../laws/) and [proofs/](../proofs/), imported by [LAWS.bend](../LAWS.bend) and checked by `nix flake check` (`bend PROOF.bend` + bolt).
-- Unimplemented MCP features (resources, prompts, sessions, pagination, auth, etc.) are tracked in [docs/SPEC.md](SPEC.md).
+- Not implemented: resources, prompts, logging, completions, sampling, elicitation, roots, progress, cancellation, server SSE streams, sessions, pagination, and authorization.
 - To share a single copy of `ezjson` / `ezhttp` in your project lock, match the versions pinned in [ez.toml](../ez.toml).
 - MIT License — see [LICENSE](../LICENSE).
