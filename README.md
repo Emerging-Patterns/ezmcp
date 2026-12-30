@@ -1,3 +1,5 @@
+![ezmcp](https://raw.githubusercontent.com/Emerging-Patterns/.github/main/assets/banners/ezmcp.png)
+
 # ezmcp
 
 [Model Context Protocol](https://modelcontextprotocol.io/specification) servers and clients for [Bend 2](https://github.com/bendlang/bend), over streamable HTTP or stdio.
