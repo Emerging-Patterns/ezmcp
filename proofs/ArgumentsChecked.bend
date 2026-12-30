@@ -1,6 +1,6 @@
 # proofs of laws/ArgumentsChecked.bend
 import Base
-import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.10.0.0/main.bend as Json
 import ../src/openapi.bend as Openapi
 import ../laws/ArgumentsChecked.bend as Laws
 

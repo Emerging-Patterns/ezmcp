@@ -7,8 +7,8 @@
 # and credentials the caller's. Every other parameter is kept, in order, one
 # of those names in the query among them
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ../src/openapi.bend as Openapi
 
 # whether no parameter is a header field of a reserved name

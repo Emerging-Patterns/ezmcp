@@ -67,35 +67,26 @@ def len.gap(
         1n+Nat.add(j, Nat.add(p, m)), Equal.cong(Nat, Nat, x => nat.pred(x),
         1n+p, 1n+Nat.add(j, 1n+Nat.add(p, m)), e), len.succ(j, Nat.add(p, m))))
 
-# texts that compare equal are as long as each other
-def len.order(
+# texts that are equal, whose characters before them were `same`, are as long
+# as each other
+def len.equal(
   a: String,
   b: String,
-  c: Cmp,
-  e: {Cmp.is_eq(String.order.go(a, b, c)) == True{} : Bool}
+  same: Bool,
+  e: {String.eq.go(a, b, same) == True{} : Bool}
 ) -> {String.length(a) == String.length(b) : Nat}:
-  match a b c:
-    case SNil{} SNil{} _:
+  match a b same:
+    case a b False{}:
+      M1.absurd(&2, {String.length(a) == String.length(b) : Nat}, e)
+    case SNil{} SNil{} True{}:
       {==}
-    case SNil{} SCon{h, t} EQ{}:
+    case SNil{} SCon{h, t} True{}:
       M1.absurd(&2, {0n == 1n+String.length(t) : Nat}, e)
-    case SNil{} SCon{h, t} LT{}:
-      M1.absurd(&2, {0n == 1n+String.length(t) : Nat}, e)
-    case SNil{} SCon{h, t} GT{}:
-      M1.absurd(&2, {0n == 1n+String.length(t) : Nat}, e)
-    case SCon{h, t} SNil{} EQ{}:
+    case SCon{h, t} SNil{} True{}:
       M1.absurd(&2, {1n+String.length(t) == 0n : Nat}, e)
-    case SCon{h, t} SNil{} LT{}:
-      M1.absurd(&2, {1n+String.length(t) == 0n : Nat}, e)
-    case SCon{h, t} SNil{} GT{}:
-      M1.absurd(&2, {1n+String.length(t) == 0n : Nat}, e)
-    case SCon{Chr{x}, +t} SCon{Chr{y}, +u} EQ{}:
+    case SCon{Chr{x}, +t} SCon{Chr{y}, +u} True{}:
       Equal.cong(Nat, Nat, n => 1n+n, String.length(t), String.length(u),
-        len.order(t, u, U32.cmp(x, y), e))
-    case SCon{g, t} SCon{h, u} LT{}:
-      M1.absurd(&2, {1n+String.length(t) == 1n+String.length(u) : Nat}, e)
-    case SCon{g, t} SCon{h, u} GT{}:
-      M1.absurd(&2, {1n+String.length(t) == 1n+String.length(u) : Nat}, e)
+        len.equal(t, u, Cmp.is_eq(U32.cmp(x, y)), e))
 
 # a text longer than the first of a list and all the others together is not
 # the first, so it is in the list when it is one of the others
@@ -114,8 +105,8 @@ def longer.at(
     case True{}:
       M1.bit.gone(&2, {True{} == False{} : Bool}, len.gap(String.length(h), j,
         more, Equal.trans(Nat, String.length(h), String.length(text),
-        1n+Nat.add(j, Nat.add(String.length(h), more)), len.order(h, text,
-        EQ{}, eh), e)))
+        1n+Nat.add(j, Nat.add(String.length(h), more)), len.equal(h, text,
+        True{}, eh), e)))
     case False{}:
       er
 

@@ -13,7 +13,7 @@
 # the operation's name, description and input schema, `name` its name, and
 # `renamed` changes the name and nothing else
 import Base
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/src/value.bend as Value
 import ../src/server.bend as Server
 import ../src/openapi.bend as Openapi
 
