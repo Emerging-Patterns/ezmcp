@@ -1,0 +1,101 @@
+# ezmcp reference
+
+## Server API
+
+`ezmcp` handles `initialize`, `ping`, and `tools/list` automatically, validates unknown tools and non-object arguments, and invokes your runner (`String -> Json -> IO(Rpc.Out)`) for matching tool calls.
+
+- Return `Mcp.ok(result)` for tool results (`Mcp.result.text`, `Mcp.result.json`, `Mcp.result.error`, or `Mcp.result`).
+- Return `Mcp.refuse.params(msg)` (-32602), `Mcp.refuse.internal(msg)` (-32603), or `Mcp.refuse(code, msg)` for JSON-RPC errors.
+
+| Name | Type | What it does |
+| :--- | :--- | :--- |
+| `tool(name, description, input_schema)` | `Server.ToolSpec` | Tool table entry |
+| `server(name, version, instructions, tools)` | `Server.Server` | Server definition (`""` for no instructions) |
+| `ok(result)` | `Rpc.Out` | Runner success answer |
+| `refuse(code, message)` | `Rpc.Out` | JSON-RPC error answer |
+| `refuse.params(message)` | `Rpc.Out` | Refuse with `-32602 Invalid params` |
+| `refuse.internal(message)` | `Rpc.Out` | Refuse with `-32603 Internal error` |
+| `result.text(s)` | `Json` | Single text content block |
+| `result.error(s)` | `Json` | Failed tool result (`isError: true`) |
+| `result.json(v)` | `Json` | Structured content (for objects) + JSON text block |
+| `result(blocks, is_error)` | `Json` | Tool result from arbitrary content blocks |
+| `text(s)` | `Json` | Text content block |
+| `http.serve_forever(~run, ~srv, ~path, ~origins, host, port)` | `IO(Unit)` | Serve HTTP until stopped (`@unsafe`) |
+| `http.serve(~run, ~srv, ~path, ~origins, host, port, limit)` | `IO(Unit)` | Serve `limit` HTTP connections |
+| `http.handle(~run, ~srv, ~path, ~origins, req)` | `IO(Http.Reply)` | Mount inside an `ezhttp` server |
+| `http.decide(srv, path, origins, req)` | `Web.Web` | Pure transport decision for one request |
+| `stdio.serve(~run, ~srv)` | `IO(Unit)` | Serve stdin/stdout until EOF (`@unsafe`; log to stderr only) |
+| `http.serve_forever_with` / `serve_with` / `handle_with` / `stdio.serve_with` | `IO(...)` | Pass runtime context `ctx: C` and concurrency cap `max` (`0` = unlimited) |
+| `http.serve_forever_from` / `serve_from` / `handle_from` | `IO(...)` | Build `Server` dynamically from `ctx` on each request |
+| `step(srv, rev, text)` / `turn(srv, rev, text)` / `ran(rev, id, out)` | `...` | Low-level pure state machine for custom transports |
+| `batch.reply(replies)` | `Maybe<Json>` | 2025-03-26 JSON-RPC batch response |
+| `latest()` / `revisions()` | `String` / `List<String>` | Latest revision (`"2025-11-25"`) and supported revisions |
+
+### Context & dynamic servers
+
+Pass runtime values (env vars, CLI args, base URLs) using `_with` variants (taking `(host, port)` as a pair and `max` concurrency):
+
+```bend
+Mcp.http.serve_forever_with(~String, ~run, ~srv(), ~"/mcp", ~[],
+  base, ("127.0.0.1", 8000), 0)
+```
+
+If the tool table itself is loaded at startup, use `_from`:
+
+```bend
+Mcp.http.serve_forever_from(~Api, ~api.srv, ~run, ~"/mcp", ~[], api,
+  ("0.0.0.0", 3000), 0)
+```
+
+### Protocol revisions & security
+
+- Speaks `2025-03-26`, `2025-06-18`, and `2025-11-25`.
+- Over HTTP, POST returns `200` JSON (or `202` for notifications), GET/DELETE return `405`, other paths `404`, unsupported `MCP-Protocol-Version` returns `400`.
+- `Origin` is restricted to localhost (`localhost`, `127.0.0.1`, `[::1]`) plus `origins` (`403` otherwise) to prevent DNS rebinding. Bind `127.0.0.1` unless behind an authenticating proxy.
+
+## OpenAPI adapter
+
+`src/openapi.bend` turns an OpenAPI 3.0/3.1 JSON document into MCP tools and converts tool calls into HTTP requests:
+
+```bend
+ops : List<Openapi.Op> = Mcp.openapi.ops(doc)
+srv = Mcp.server("pets", "1.0.0", "", tools(ops))  # openapi.tool of each
+```
+
+Use `openapi.check(op, args)` to validate arguments, `openapi.call(op, args)` to build `Send{method, target, headers, body}` (or `Unfilled{path}`), and `openapi.renamed(op, name)` to rename tools. See `examples/openapi/`.
+
+## Client
+
+```bend
+reply : Rpc.Reply <- Mcp.client.ask(url, "", 30000,
+  Mcp.client.initialize(Json.num("1"), "my-client", "0.1.0"))
+```
+
+- `client.ask(url, version, timeout_ms, msg)` returns `Rpc.Got{id, result}`, `Rpc.Refused{id, code, message}`, or `Rpc.Unread{why}` (handles JSON and SSE replies).
+- `client.tell` sends notifications.
+- Message builders: `client.initialize`, `client.initialized()`, `client.tools(id)`, `client.call(id, name, args)`, `client.version(result)`.
+- HTTPS loads OpenSSL 3 at runtime (`BEND_LIBSSL` overrides `libssl.so.3`).
+
+## Examples
+
+```bash
+git clone https://github.com/Emerging-Patterns/ezmcp
+cd ezmcp && nix develop
+ez fetch
+cd examples/demo && bend main.bend -o demo
+./demo stdio                    # or: ./demo http 8000
+```
+
+- `examples/demo` — `echo` and `add` tools
+- `examples/client` — CLI client against any streamable HTTP endpoint
+- `examples/conformance` — MCP conformance suite server
+- `examples/openapi` — OpenAPI-backed server
+
+Build examples on the C lane (`-o`).
+
+## Guarantees & dependencies
+
+- Proved guarantees live under [laws/](../laws/) and [proofs/](../proofs/), imported by [LAWS.bend](../LAWS.bend) and checked by `nix flake check` (`bend PROOF.bend` + bolt).
+- Unimplemented MCP features (resources, prompts, sessions, pagination, auth, etc.) are tracked in [docs/SPEC.md](SPEC.md).
+- To share a single copy of `ezjson` / `ezhttp` in your project lock, match the versions pinned in [ez.toml](../ez.toml).
+- MIT License — see [LICENSE](../LICENSE).
