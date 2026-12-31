@@ -1,6 +1,6 @@
 # proofs of laws/BadRequestIdIsInvalid.bend
 import Base
-import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.14.0.0/main.bend as Json
 import ../src/rpc.bend as Rpc
 import ../laws/BadRequestIdIsInvalid.bend as Laws
 

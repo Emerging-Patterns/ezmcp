@@ -21,8 +21,8 @@
 # `"object"` and the items of one of the type `"array"`; any other schema is
 # `exact` and keeps `integer`
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
 import ../src/openapi.bend as Openapi
 
 # LAW: integer is number

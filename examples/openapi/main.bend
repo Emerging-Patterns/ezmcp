@@ -2,17 +2,18 @@
 # read at run time (here, parsed from the text below), so the server rides
 # in the context and is served with `http.serve_from`. A tool call is
 # checked against its input schema, refused with -32602 when it does not
-# fit, and answered with the request it stands for; a real server sends
-# that request to the API with ezhttp and answers what comes back.
+# fit, and else its request is sent and the API's reply is the answer. Here
+# `send` answers each request with the request itself; a real server sends it
+# to the API with ezhttp.
 #
 #   openapi list                 the tools/list result
 #   openapi call NAME ARGS       the request a call stands for
 #   openapi http PORT N          POST /mcp on 127.0.0.1:PORT, for N
 #                                connections
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
-import ezhttp@0.39.0.0/src/http.bend as Http
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
+import ezhttp@0.59.0.0/src/http.bend as Http
 import ../../main.bend as Mcp
 import ../../src/server.bend as Server
 import ../../src/rpc.bend as Rpc
@@ -23,22 +24,12 @@ import ../../src/openapi.bend as Openapi
 def doc.text() -> String:
   "{\"openapi\":\"3.1.0\",\"info\":{\"title\":\"pets\",\"version\":\"1.0.0\"},\"paths\":{\"/pets/{pet_id}\":{\"parameters\":[{\"name\":\"pet_id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\"}}],\"get\":{\"operationId\":\"get_pet\",\"summary\":\"One pet\",\"parameters\":[{\"name\":\"fields\",\"in\":\"query\",\"schema\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},{\"name\":\"X-Trace\",\"in\":\"header\",\"schema\":{\"type\":\"string\"}}]},\"put\":{\"operationId\":\"pets.update\",\"description\":\"Update a pet\",\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{\"schema\":{\"$ref\":\"#/components/schemas/Pet\"}}}}}},\"/pets\":{\"post\":{\"requestBody\":{\"content\":{\"text/plain\":{}}}}}},\"components\":{\"schemas\":{\"Pet\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"nullable\":true},\"age\":{\"type\":\"integer\",\"example\":3}},\"required\":[\"name\"]}}}}"
 
-# each operation's tool
-def tools(ops: List<&2, Openapi.Op>) -> List<&2, Server.ToolSpec>:
-  match ops:
-    case []:
-      []
-    case one <> rest:
-      Openapi.tool(one) <> tools(rest)
-
-# the server and its operations, as the runner is given them
+# the operations and their server, as the runner is given them
 type Api is Data:
   Api{srv: Server.Server, ops: List<&2, Openapi.Op>}
 
 def api.of(+doc: Value.Json) -> Api:
-  +ops = Openapi.ops(doc)
-  Api{Mcp.server("pets", Openapi.str.at(Json.get(doc, "info"), "version"), "",
-    tools(ops)), ops}
+  Api{Mcp.openapi.server(doc, ""), Mcp.openapi.ops(doc)}
 
 # the server and operations of the document above
 def api() -> Api:
@@ -46,7 +37,7 @@ def api() -> Api:
 
 def api.srv(got: Api) -> Server.Server:
   match got:
-    case Api{srv, ops}:
+    case Api{srv, _ops}:
       srv
 
 # the fields as a request head writes them, one to a line
@@ -58,70 +49,30 @@ def headers(hs: List<&2, Http.Header>) -> String:
       "\n" ++ name ++ ": " ++ value ++ headers(rest)
 
 # the body after a blank line, if there is one
-def body(got: Maybe<&2, String>) -> String:
-  match got:
-    case None{}:
-      ""
-    case Some{text}:
-      "\n\n" ++ text
-
-# a request as HTTP/1.1 writes its head: the request line, the fields, the
-# body
-def shown(sent: Openapi.Call) -> String:
-  match sent:
-    case Openapi.Send{method, target, hs, got}:
-      method ++ " " ++ target ++ headers(hs) ++ body(got)
-    case Openapi.Unfilled{path}:
-      "unfilled: " ++ path
-
-# this operation when it is the one, else what the rest have
-def found(
-  hit: Bool,
-  +one: Openapi.Op,
-  rest: Maybe<&2, Openapi.Op>
-) -> Maybe<&2, Openapi.Op>:
-  match hit:
+def after(body: String, none: Bool) -> String:
+  match none:
     case True{}:
-      Some{one}
+      ""
     case False{}:
-      rest
+      "\n\n" ++ body
 
-# the operation of this name, if there is one
-def find(
-  ops: List<&2, Openapi.Op>,
-  +name: String
-) -> Maybe<&2, Openapi.Op>:
-  match ops:
-    case []:
-      None{}
-    case +one <> rest:
-      found(String.eq(Openapi.name(one), name), one, find(rest, name))
+# stands for the API: a 200 reply whose body is the request as HTTP/1.1
+# writes its head, then the body
+def send(
+  method: String,
+  target: String,
+  hs: List<&2, Http.Header>,
+  body: String
+) -> IO(Http.Reply):
+  +text = body
+  IO.pure(Http.Reply, Http.Reply{200, [], method ++ " " ++ target ++ headers(hs)
+    ++ after(text, String.is_empty(text))})
 
-# a refusal when the arguments do not fit, else the request
-def checked(
-  +one: Openapi.Op,
-  +args: Value.Json,
-  why: Maybe<&2, String>
-) -> Rpc.Out:
-  match why:
-    case Some{text}:
-      Mcp.refuse.params(text)
-    case None{}:
-      Mcp.ok(Mcp.result.text(shown(Openapi.call(one, args))))
-
-# the answer to a call of this operation, or of none
-def answer(+args: Value.Json, got: Maybe<&2, Openapi.Op>) -> Rpc.Out:
+# a tool call
+def run(got: Api, name: String, args: Value.Json) -> IO(Rpc.Out):
   match got:
-    case None{}:
-      Mcp.refuse.params("no such operation")
-    case Some{+one}:
-      checked(one, args, Openapi.check(one, args))
-
-# a tool call: the request it stands for, or a refusal
-def run(got: Api, +name: String, +args: Value.Json) -> IO(Rpc.Out):
-  match got:
-    case Api{srv, ops}:
-      IO.pure(Rpc.Out, answer(args, find(ops, name)))
+    case Api{_srv, ops}:
+      Mcp.openapi.run(ops, name, args, send)
 
 # print the reply to one call
 def call(+name: String, text: String) -> IO(Unit):
