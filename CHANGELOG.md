@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.19.0...v0.20.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** the lock file has ezhttp 0.61.0's own hash ([#69](https://github.com/Emerging-Patterns/ezmcp/issues/69)) ([0cca1d0](https://github.com/Emerging-Patterns/ezmcp/commit/0cca1d0d64ccc6aeb81c01fa6ec6dabd7c2a2e2f))
+
 ## [0.19.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.18.0...v0.19.0) (2026-12-31)
 
 
