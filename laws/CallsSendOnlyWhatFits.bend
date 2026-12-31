@@ -12,7 +12,7 @@
 #
 # also rests on: laws/ArgumentsChecked.bend
 import Base
-import ezhttp@0.59.0.0/src/http.bend as Http
+import ezhttp@0.60.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/src/value.bend as Value
 import ../src/openapi.bend as Openapi
 import ../src/rpc.bend as Rpc
