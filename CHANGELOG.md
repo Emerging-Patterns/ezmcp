@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.17.0...v0.18.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** ezhttp 0.60.0, where many requests at once don't hold a core ([#64](https://github.com/Emerging-Patterns/ezmcp/issues/64)) ([2833123](https://github.com/Emerging-Patterns/ezmcp/commit/2833123e3ca64175326981dfb735811b8b8be533))
+
 ## [0.17.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.16.0...v0.17.0) (2026-12-31)
 
 

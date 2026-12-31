@@ -14,12 +14,12 @@ Import directly from the Bend hub (`bend` fetches it on first run):
 
 <!-- x-release-please-start-version -->
 ```bend
-import ezmcp@0.17.0.0/main.bend as Mcp
+import ezmcp@0.18.0.0/main.bend as Mcp
 ```
 <!-- x-release-please-end -->
 
 <!-- x-release-please-start-version -->
-Or pin by content hash using <https://hub.bend-lang.com/name/ezmcp@0.17.0.0>.
+Or pin by content hash using <https://hub.bend-lang.com/name/ezmcp@0.18.0.0>.
 <!-- x-release-please-end -->
 
 ### With ez
@@ -35,9 +35,9 @@ ez add Emerging-Patterns/ezmcp
 <!-- x-release-please-start-version -->
 ```bend
 import Base
-import ezmcp@0.17.0.0/main.bend as Mcp
-import ezmcp@0.17.0.0/src/rpc.bend as Rpc
-import ezmcp@0.17.0.0/src/server.bend as Server
+import ezmcp@0.18.0.0/main.bend as Mcp
+import ezmcp@0.18.0.0/src/rpc.bend as Rpc
+import ezmcp@0.18.0.0/src/server.bend as Server
 # x-release-please-end
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
