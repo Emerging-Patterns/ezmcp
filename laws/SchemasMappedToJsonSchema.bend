@@ -19,8 +19,8 @@
 # deep, whatever the `type`; among `properties` a boolean schema is kept and
 # any other value left out
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/openapi.bend as Openapi
 
 # LAW: dropping from no members leaves none

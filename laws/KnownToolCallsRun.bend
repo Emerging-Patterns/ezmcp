@@ -4,8 +4,8 @@
 # `params.arguments` is an object or absent, ends as a tool call to run with
 # that name and those arguments (`{}` when absent), under the request's id
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/server.bend as Server
 
 # LAW: tools/call is the server's call step

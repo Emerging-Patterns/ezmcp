@@ -1,6 +1,6 @@
 # proofs of laws/RequestBodyBecomesProperty.bend
 import Base
-import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.15.0.0/main.bend as Json
 import ../src/openapi.bend as Openapi
 import ../laws/RequestBodyBecomesProperty.bend as Laws
 import ./lemmas/BoolCharStringFacts.bend as M1
