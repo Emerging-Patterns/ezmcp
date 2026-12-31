@@ -176,8 +176,8 @@
               # checked and turned into its request, served with serve_from
               cd ../openapi
               bend main.bend -o openapi
-              ./openapi list | has -F '{"name":"get_pet","description":"One pet","inputSchema":{"type":"object","properties":{"pet_id":{"type":"number"}' || exit 1
-              ./openapi list | has -F '"name":{"type":["string","null"]},"age":{"type":"number"}},"required":["name"],"description":"The JSON request body."}' || exit 1
+              ./openapi list | has -F '{"name":"get_pet","description":"One pet","inputSchema":{"type":"object","properties":{"pet_id":{"type":"integer"}' || exit 1
+              ./openapi list | has -F '"name":{"type":["string","null"]},"age":{"type":"integer"}},"required":["name"],"description":"The JSON request body."}' || exit 1
               ./openapi list | has -F '{"name":"PostPets","description":"Executes POST /pets"' || exit 1
               ./openapi call get_pet '{"pet_id":7,"fields":["a b","c"],"X-Trace":"t1"}' | has -F '"text":"GET /pets/7?fields=a+b&fields=c\nAccept: application/json\nx-trace: t1"' || exit 1
               ./openapi call pets_update '{"pet_id":5,"requestBody":{"name":"Rex"}}' | has -F '"text":"PUT /pets/5\nAccept: application/json\nContent-Type: application/json\n\n{\"name\":\"Rex\"}"' || exit 1

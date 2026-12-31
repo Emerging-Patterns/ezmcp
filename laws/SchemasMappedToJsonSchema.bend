@@ -13,29 +13,15 @@
 # out, and when it is true `minimum` has its name (and `maximum` likewise);
 # `nullable` true makes an explicit `type` admit `null` (a name as an array of
 # it and `"null"`, an array of names with `"null"` added when it lacks it);
-# every other member is kept as it is. Every Schema Object those seven members
-# hold is mapped the same way, however deep, whatever the `type`; among
-# `properties` a boolean schema is kept and any other value left out. `type`
-# `integer` becomes `number` where openapi-mcp-generator has it so: in the
-# schema itself, and from there in the properties of a schema of the type
-# `"object"` and the items of one of the type `"array"`; any other schema is
-# `exact` and keeps `integer`
+# every other member is kept as it is, `type` `integer` too, so that a client
+# is told what `check` asks of an argument (laws/ArgumentsChecked.bend).
+# Every Schema Object those seven members hold is mapped the same way, however
+# deep, whatever the `type`; among `properties` a boolean schema is kept and
+# any other value left out
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ../src/openapi.bend as Openapi
-
-# LAW: integer is number
-law oas_number:
-  for +typ: Value.Json
-  for e: {Openapi.is_str(typ, "integer") == True{} : Bool}
-  {Openapi.number(typ) == Json.str("number") : Value.Json}
-
-# LAW: any other type is as it is
-law oas_number_other:
-  for +typ: Value.Json
-  for e: {Openapi.is_str(typ, "integer") == False{} : Bool}
-  {Openapi.number(typ) == typ : Value.Json}
 
 # LAW: dropping from no members leaves none
 law oas_drop_last:
@@ -64,13 +50,12 @@ law oas_drop_miss:
 
 # LAW: a schema's members are these, mapped
 law oas_own:
-  for exact: Bool
   for +ps: List<&2, Openapi.Mem()>
-  {Openapi.own(exact, ps) == Openapi.typed.of(Openapi.bound(Openapi.bound(
+  {Openapi.own(ps) == Openapi.typed.of(Openapi.bound(Openapi.bound(
     Openapi.drop.all(["nullable", "example", "xml", "externalDocs",
       "deprecated", "readOnly", "writeOnly"], ps), "minimum",
     "exclusiveMinimum"), "maximum", "exclusiveMaximum"), Openapi.lookup(ps,
-    "type"), exact, Openapi.is_true(Openapi.value(ps, "nullable")))
+    "type"), Openapi.is_true(Openapi.value(ps, "nullable")))
     : List<&2, Openapi.Mem()>}
 
 # LAW: a limit said to be exclusive has the exclusive one's name
@@ -124,33 +109,24 @@ law oas_rekey_miss:
 # LAW: a schema with no type keeps its members
 law oas_typed_none:
   for ps: List<&2, Openapi.Mem()>
-  for exact: Bool
   for nullable: Bool
-  {Openapi.typed.of(ps, None{}, exact, nullable) == ps
+  {Openapi.typed.of(ps, None{}, nullable) == ps
     : List<&2, Openapi.Mem()>}
 
-# LAW: a type is mapped in its place
+# LAW: a type is put back as it is, in its place
 law oas_typed:
   for ps: List<&2, Openapi.Mem()>
   for +typ: Value.Json
-  {Openapi.typed.of(ps, Some{typ}, False{}, False{})
-    == Openapi.put(ps, "type", Openapi.number(typ)) : List<&2, Openapi.Mem()>}
-
-# LAW: an exact schema's is as it is
-law oas_typed_exact:
-  for ps: List<&2, Openapi.Mem()>
-  for +typ: Value.Json
-  {Openapi.typed.of(ps, Some{typ}, True{}, False{})
+  {Openapi.typed.of(ps, Some{typ}, False{})
     == Openapi.put(ps, "type", typ) : List<&2, Openapi.Mem()>}
 
-# LAW: and either admits null when nullable
+# LAW: and admits null when nullable
 law oas_typed_null:
   for ps: List<&2, Openapi.Mem()>
   for +typ: Value.Json
-  for exact: Bool
-  {Openapi.typed.of(ps, Some{typ}, exact, True{})
-    == Openapi.put(ps, "type", Openapi.with.null(Openapi.typed.name(exact,
-      typ))) : List<&2, Openapi.Mem()>}
+  {Openapi.typed.of(ps, Some{typ}, True{})
+    == Openapi.put(ps, "type", Openapi.with.null(typ))
+    : List<&2, Openapi.Mem()>}
 
 # LAW: a type name admitting null is it and "null"
 law oas_null_name:
@@ -160,36 +136,21 @@ law oas_null_name:
 
 # LAW: a schema is its members mapped, then what they hold
 law oas_shape:
-  for +less: Nat
-  for +pairs: Value.Json
-  for +exact: Bool
-  for +ps: List<&2, Openapi.Mem()>
-  for e: {Openapi.own(exact, Openapi.members(Value.JObj{pairs})) == ps
-    : List<&2, Openapi.Mem()>}
-  {Openapi.shape(1n+less, Value.JObj{pairs}, Openapi.ASchema{exact})
-    == Value.JObj{Openapi.shape(less, Openapi.cells(ps), Openapi.reading(exact,
-      Openapi.value(ps, "type")))} : Value.Json}
-
-# LAW: an object's properties and an array's items are as exact as it is,
-# any other schema's exact
-law oas_reading:
-  for +exact: Bool
-  for +typ: Value.Json
-  {Openapi.reading(exact, typ) == Openapi.AMembers{Bool.or(exact, Bool.not(
-    Openapi.is_str(typ, "object"))), Bool.or(exact, Bool.not(Openapi.is_str(typ,
-    "array")))} : Openapi.Read}
+  for less: Nat
+  for pairs: Value.Json
+  {Openapi.shape(1n+less, Value.JObj{pairs}, Openapi.ASchema{})
+    == Value.JObj{Openapi.shape(less, Openapi.cells(Openapi.own(
+      Openapi.members(Value.JObj{pairs}))), Openapi.AMembers{})} : Value.Json}
 
 # LAW: the schemas of `properties` are mapped
 law oas_hold_properties:
   for +less: Nat
   for cs: Value.Json
   for rest: Value.Json
-  for +props: Bool
-  for +items: Bool
   {Openapi.shape(1n+less, Value.JPair{"properties", Value.JObj{cs}, rest},
-    Openapi.AMembers{props, items}) == Value.JPair{"properties",
-    Value.JObj{Openapi.shape(less, cs, Openapi.AProps{props})},
-    Openapi.shape(1n+less, rest, Openapi.AMembers{props, items})}
+    Openapi.AMembers{}) == Value.JPair{"properties",
+    Value.JObj{Openapi.shape(less, cs, Openapi.AProps{})},
+    Openapi.shape(1n+less, rest, Openapi.AMembers{})}
     : Value.Json}
 
 # LAW: so is the schema of `items`
@@ -197,48 +158,40 @@ law oas_hold_items:
   for +less: Nat
   for item: Value.Json
   for rest: Value.Json
-  for +props: Bool
-  for +items: Bool
   {Openapi.shape(1n+less, Value.JPair{"items", item, rest},
-    Openapi.AMembers{props, items}) == Value.JPair{"items",
-    Openapi.shape(less, item, Openapi.ASchema{items}), Openapi.shape(1n+less,
-    rest, Openapi.AMembers{props, items})} : Value.Json}
+    Openapi.AMembers{}) == Value.JPair{"items",
+    Openapi.shape(less, item, Openapi.ASchema{}), Openapi.shape(1n+less,
+    rest, Openapi.AMembers{})} : Value.Json}
 
 # LAW: and that of `not`
 law oas_hold_not:
   for +less: Nat
   for item: Value.Json
   for rest: Value.Json
-  for +props: Bool
-  for +items: Bool
   {Openapi.shape(1n+less, Value.JPair{"not", item, rest},
-    Openapi.AMembers{props, items}) == Value.JPair{"not",
-    Openapi.shape(less, item, Openapi.ASchema{True{}}), Openapi.shape(1n+less,
-    rest, Openapi.AMembers{props, items})} : Value.Json}
+    Openapi.AMembers{}) == Value.JPair{"not",
+    Openapi.shape(less, item, Openapi.ASchema{}), Openapi.shape(1n+less,
+    rest, Openapi.AMembers{})} : Value.Json}
 
 # LAW: and that of `additionalProperties`
 law oas_hold_additional:
   for +less: Nat
   for item: Value.Json
   for rest: Value.Json
-  for +props: Bool
-  for +items: Bool
   {Openapi.shape(1n+less, Value.JPair{"additionalProperties", item, rest},
-    Openapi.AMembers{props, items}) == Value.JPair{"additionalProperties",
-    Openapi.shape(less, item, Openapi.ASchema{True{}}), Openapi.shape(1n+less,
-    rest, Openapi.AMembers{props, items})} : Value.Json}
+    Openapi.AMembers{}) == Value.JPair{"additionalProperties",
+    Openapi.shape(less, item, Openapi.ASchema{}), Openapi.shape(1n+less,
+    rest, Openapi.AMembers{})} : Value.Json}
 
 # LAW: and every one of `allOf`
 law oas_hold_all_of:
   for +less: Nat
   for cs: Value.Json
   for rest: Value.Json
-  for +props: Bool
-  for +items: Bool
   {Openapi.shape(1n+less, Value.JPair{"allOf", Value.JArr{cs}, rest},
-    Openapi.AMembers{props, items}) == Value.JPair{"allOf",
+    Openapi.AMembers{}) == Value.JPair{"allOf",
     Value.JArr{Openapi.shape(less, cs, Openapi.AList{})},
-    Openapi.shape(1n+less, rest, Openapi.AMembers{props, items})}
+    Openapi.shape(1n+less, rest, Openapi.AMembers{})}
     : Value.Json}
 
 # LAW: and every one of `anyOf`
@@ -246,12 +199,10 @@ law oas_hold_any_of:
   for +less: Nat
   for cs: Value.Json
   for rest: Value.Json
-  for +props: Bool
-  for +items: Bool
   {Openapi.shape(1n+less, Value.JPair{"anyOf", Value.JArr{cs}, rest},
-    Openapi.AMembers{props, items}) == Value.JPair{"anyOf",
+    Openapi.AMembers{}) == Value.JPair{"anyOf",
     Value.JArr{Openapi.shape(less, cs, Openapi.AList{})},
-    Openapi.shape(1n+less, rest, Openapi.AMembers{props, items})}
+    Openapi.shape(1n+less, rest, Openapi.AMembers{})}
     : Value.Json}
 
 # LAW: and every one of `oneOf`
@@ -259,12 +210,10 @@ law oas_hold_one_of:
   for +less: Nat
   for cs: Value.Json
   for rest: Value.Json
-  for +props: Bool
-  for +items: Bool
   {Openapi.shape(1n+less, Value.JPair{"oneOf", Value.JArr{cs}, rest},
-    Openapi.AMembers{props, items}) == Value.JPair{"oneOf",
+    Openapi.AMembers{}) == Value.JPair{"oneOf",
     Value.JArr{Openapi.shape(less, cs, Openapi.AList{})},
-    Openapi.shape(1n+less, rest, Openapi.AMembers{props, items})}
+    Openapi.shape(1n+less, rest, Openapi.AMembers{})}
     : Value.Json}
 
 # LAW: a member that holds no schema is as it is
@@ -273,12 +222,10 @@ law oas_hold_plain:
   for +key: String
   for item: Value.Json
   for rest: Value.Json
-  for +props: Bool
-  for +items: Bool
   for e: {Openapi.holds(key) == Openapi.Plain{} : Openapi.Holds}
-  {Openapi.shape(1n+less, Value.JPair{key, item, rest}, Openapi.AMembers{props,
-    items}) == Value.JPair{key, item, Openapi.shape(1n+less, rest,
-    Openapi.AMembers{props, items})} : Value.Json}
+  {Openapi.shape(1n+less, Value.JPair{key, item, rest}, Openapi.AMembers{})
+    == Value.JPair{key, item, Openapi.shape(1n+less, rest,
+    Openapi.AMembers{})} : Value.Json}
 
 # LAW: which is any but those seven
 law oas_holds_plain:
@@ -297,7 +244,7 @@ law oas_list_schema:
   for item: Value.Json
   for rest: Value.Json
   {Openapi.shape(1n+less, Value.JCons{item, rest}, Openapi.AList{})
-    == Value.JCons{Openapi.shape(less, item, Openapi.ASchema{True{}}),
+    == Value.JCons{Openapi.shape(less, item, Openapi.ASchema{}),
       Openapi.shape(1n+less, rest, Openapi.AList{})} : Value.Json}
 
 # LAW: and each of the properties, under its name
@@ -306,11 +253,10 @@ law oas_prop_schema:
   for key: String
   for +cs: Value.Json
   for rest: Value.Json
-  for +exact: Bool
   {Openapi.shape(1n+less, Value.JPair{key, Value.JObj{cs}, rest},
-    Openapi.AProps{exact}) == Value.JPair{key, Openapi.shape(less,
-    Value.JObj{cs}, Openapi.ASchema{exact}), Openapi.shape(1n+less, rest,
-    Openapi.AProps{exact})} : Value.Json}
+    Openapi.AProps{}) == Value.JPair{key, Openapi.shape(less,
+    Value.JObj{cs}, Openapi.ASchema{}), Openapi.shape(1n+less, rest,
+    Openapi.AProps{})} : Value.Json}
 
 # LAW: a property's object schema is mapped
 law oas_prop_map:
