@@ -1,7 +1,7 @@
 # proofs of laws/StructuredResultsCarryText.bend
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/server.bend as Server
 import ../laws/StructuredResultsCarryText.bend as Laws
 import ./lemmas/ArrayItemsRoundTrip.bend as M1

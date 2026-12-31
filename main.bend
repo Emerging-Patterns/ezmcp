@@ -9,7 +9,7 @@
 # the whole public interface; everything under src/ is internal, except the
 # types src/server.bend, src/rpc.bend and src/web.bend name.
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ezhttp@0.61.0.0/src/http.bend as Http
 import ./src/rpc.bend as Rpc
 import ./src/server.bend as Server

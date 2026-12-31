@@ -17,7 +17,7 @@
 #
 # also rests on: laws/ClientReadsReplies.bend
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/rpc.bend as Rpc
 import ../src/sse.bend as Sse
 import ../src/client.bend as Client

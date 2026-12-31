@@ -15,8 +15,8 @@
 # resolve leaves the object as it is (laws/LostReferencesTold.bend says what
 # a tool then shows)
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ezhttp@0.61.0.0/src/qs.bend as Qs
 import ../src/openapi.bend as Openapi
 

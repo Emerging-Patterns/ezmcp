@@ -13,7 +13,7 @@
 # a SHA-1 in place of the number). Nothing but names changes, and the
 # operations keep their order
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/openapi.bend as Openapi
 
 # whether no text of a list is in `seen` or before it in the list

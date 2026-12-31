@@ -1,8 +1,8 @@
 # ezmcp/src/client: an MCP client's messages and how it reads replies, with
 # no IO. src/io.bend POSTs them over ezhttp.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ezhttp@0.61.0.0/src/http.bend as Http
 import ./rpc.bend as Rpc
 import ./server.bend as Server

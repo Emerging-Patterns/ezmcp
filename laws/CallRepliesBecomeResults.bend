@@ -9,8 +9,8 @@
 # not arrive whole is a -32603 error saying why
 import Base
 import ezhttp@0.61.0.0/src/http.bend as Http
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/openapi.bend as Openapi
 import ../src/rpc.bend as Rpc
 import ../src/server.bend as Server
