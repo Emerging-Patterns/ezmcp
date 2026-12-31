@@ -1,0 +1,29 @@
+# Server scenarios of the MCP conformance suite (0.2.0, --spec-version
+# 2025-11-25) that examples/conformance fails, each for a feature ezmcp does
+# not have (docs/reference.md); a warning counts as a failure here. flake.nix's `conformance` check reads this.
+server:
+  # completions and logging
+  - completion-complete
+  - logging-set-level
+  - tools-call-with-logging
+  # prompts
+  - prompts-list
+  - prompts-get-simple
+  - prompts-get-with-args
+  - prompts-get-embedded-resource
+  - prompts-get-with-image
+  # resources
+  - resources-list
+  - resources-read-text
+  - resources-read-binary
+  - resources-templates-read
+  - resources-subscribe
+  - resources-unsubscribe
+  # requests from the server to the client, and progress
+  - tools-call-sampling
+  - tools-call-elicitation
+  - elicitation-sep1034-defaults
+  - elicitation-sep1330-enums
+  - tools-call-with-progress
+  # a warning: ezmcp opens no session, so several streams of one cannot be tried
+  - server-sse-multiple-streams
