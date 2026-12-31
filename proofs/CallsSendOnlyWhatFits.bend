@@ -1,6 +1,6 @@
 # proofs of laws/CallsSendOnlyWhatFits.bend
 import Base
-import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Http
 import ../src/openapi.bend as Openapi
 import ../src/rpc.bend as Rpc
 import ../laws/CallsSendOnlyWhatFits.bend as Laws

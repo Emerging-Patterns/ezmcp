@@ -258,7 +258,7 @@ LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
 "bend-kit-wire@0.4.6.1" = "0x1afdf90dbe41c30b1df4594db039b02a"
 "bend-kit-wire@0.4.9.0" = "0xc1fb34aef5cf0595c94f35a289f8ab70"
 "bolt@1.93.0.0" = "0x0fd1d8044eca231a1445cbf5562c378a"
-"ezhttp@0.60.0.0" = "0x44abb59b156f1ab04a300a860dca2be3"
+"ezhttp@0.61.0.0" = "0x44abb59b156f1ab04a300a860dca2be3"
 "ezjson@1.14.0.0" = "0x00ab0049f96d3c366190927083777426"
 "ezjson@1.5.0.0" = "0x597f8af3f77d8983aacfa076df42d235"
 "shake@0.10.0.0" = "0x6a057625d5b48916a11899ff12dc8f27"
@@ -267,7 +267,7 @@ LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
 [deps]
 [deps.ezhttp]
 hash = "0x44abb59b156f1ab04a300a860dca2be3"
-hub = "ezhttp@0.60.0.0"
+hub = "ezhttp@0.61.0.0"
 entry = "main.bend"
 [deps.ezjson]
 hash = "0x00ab0049f96d3c366190927083777426"
