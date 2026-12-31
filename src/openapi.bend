@@ -7,7 +7,8 @@
 # string and the header fields. The caller reads the document and sends the
 # request: `run` is the steps of a call around the caller's `send`. Where the
 # specifications leave a choice open, the choice is openapi-mcp-generator's
-# (v4), so a server it generated keeps its tools. The OpenAPI guarantees under
+# (v4), so a server it generated keeps its tools; but a type `integer` is told
+# as `integer`, not as that generator's `number`. The OpenAPI guarantees under
 # laws/ (laws/OperationsFromPaths.bend first) state what is guaranteed.
 import Base
 import ezjson@1.14.0.0/main.bend as Json
@@ -512,10 +513,6 @@ def drop.all(keys: List<&2, String>, ps: List<&2, Mem()>) -> List<&2, Mem()>:
     case key <> rest:
       drop.all(rest, drop(ps, key))
 
-# `integer` as JSON Schema's `number`, any other type as it is
-def number(+typ: Value.Json) -> Value.Json:
-  Bool.pick(Value.Json, is_str(typ, "integer"), Json.str("number"), typ)
-
 def with.null.arr(has: Bool, +items: List<&2, Value.Json>) -> Value.Json:
   match has:
     case True{}:
@@ -545,14 +542,6 @@ def with.null(typ: Value.Json) -> Value.Json:
     case other:
       other
 
-# a type as an input schema has it: as it is, or `integer` as `number`
-def typed.name(exact: Bool, +typ: Value.Json) -> Value.Json:
-  match exact:
-    case True{}:
-      typ
-    case False{}:
-      number(typ)
-
 def typed.null(nullable: Bool, +typ: Value.Json) -> Value.Json:
   match nullable:
     case True{}:
@@ -563,14 +552,13 @@ def typed.null(nullable: Bool, +typ: Value.Json) -> Value.Json:
 def typed.of(
   ps: List<&2, Mem()>,
   typ: Maybe<&2, Value.Json>,
-  exact: Bool,
   nullable: Bool
 ) -> List<&2, Mem()>:
   match typ:
     case None{}:
       ps
     case Some{+got}:
-      put(ps, "type", typed.null(nullable, typed.name(exact, got)))
+      put(ps, "type", typed.null(nullable, got))
 
 def rekey.at(hit: Bool, key: String, to: String) -> String:
   match hit:
@@ -618,12 +606,12 @@ def bound(+ps: List<&2, Mem()>, +limit: String, +strict: String) -> List<&2, Mem
   bound.at(flag(value(ps, strict)), ps, limit, strict)
 
 # a schema's own members as an input schema has them: the OpenAPI 3.0
-# extras left out, an exclusive limit as JSON Schema has it (`bound`),
-# `integer` as `number` unless `exact`, and `nullable` true adding null to
-# an explicit type, every other member as it is, in order
-def own(exact: Bool, +ps: List<&2, Mem()>) -> List<&2, Mem()>:
+# extras left out, an exclusive limit as JSON Schema has it (`bound`), and
+# `nullable` true adding null to an explicit type, every other member as it
+# is, in order
+def own(+ps: List<&2, Mem()>) -> List<&2, Mem()>:
   typed.of(bound(bound(drop.all(extras(), ps), "minimum", "exclusiveMinimum"),
-    "maximum", "exclusiveMaximum"), lookup(ps, "type"), exact,
+    "maximum", "exclusiveMaximum"), lookup(ps, "type"),
     is_true(value(ps, "nullable")))
 
 # whether a property's value is a schema to map, kept as it is, or left out
@@ -673,14 +661,12 @@ def holds(+key: String) -> Holds:
         "oneOf"], key), Several{}, Bool.pick(Holds, List.contains(~String,
         ~String.eq, ["not", "additionalProperties"], key), One{}, Plain{}))))
 
-# what `shape` reads its value as: a schema; the members of one, and whether
-# its properties and its items are `exact`; the members of a properties
-# object; or the items of a list of schemas. A schema that is `exact` keeps
-# the type `integer`
+# what `shape` reads its value as: a schema, the members of one, the members
+# of a properties object, or the items of a list of schemas
 type Read is Data:
-  ASchema{exact: Bool}
-  AMembers{props: Bool, items: Bool}
-  AProps{exact: Bool}
+  ASchema{}
+  AMembers{}
+  AProps{}
   AList{}
 
 def held.props(val: Value.Json, props: Value.Json -> Value.Json) -> Value.Json:
@@ -720,45 +706,38 @@ def held(
     case Plain{}:
       val
 
-# how a schema's members are read: the properties of the type "object" and
-# the items of the type "array" are as exact as it is, any others exact
-def reading(+exact: Bool, +typ: Value.Json) -> Read:
-  AMembers{Bool.or(exact, Bool.not(is_str(typ, "object"))),
-    Bool.or(exact, Bool.not(is_str(typ, "array")))}
-
 # a schema as an input schema (`own`), every schema its members hold
 # (`holds`) mapped the same way; or the parts of one (`Read`). In a
 # properties object a boolean is kept, and any other value that is no
-# schema left out. `exact` is for what openapi-mcp-generator does not map,
-# so `integer` there stays. `fuel` bounds how deep schemas nest
+# schema left out. `fuel` bounds how deep schemas nest
 def shape(fuel: Nat, val: Value.Json, read: Read) -> Value.Json:
   match fuel:
     case 0n:
       val
     case 1n+(+less):
       match val read:
-        case Value.JObj{pairs} ASchema{+exact}:
-          +ps = own(exact, members(Value.JObj{pairs}))
-          Value.JObj{shape(less, cells(ps), reading(exact, value(ps, "type")))}
-        case Value.JPair{+key, item, rest} AMembers{+props, +items}:
+        case Value.JObj{pairs} ASchema{}:
+          Value.JObj{shape(less, cells(own(members(Value.JObj{pairs}))),
+            AMembers{})}
+        case Value.JPair{+key, item, rest} AMembers{}:
           Value.JPair{key, held(holds(key), item,
-            cs => shape(less, cs, AProps{props}),
-            got => shape(less, got, ASchema{items}),
-            got => shape(less, got, ASchema{True{}}),
+            cs => shape(less, cs, AProps{}),
+            got => shape(less, got, ASchema{}),
+            got => shape(less, got, ASchema{}),
             cs => shape(less, cs, AList{})),
-            shape(1n+less, rest, AMembers{props, items})}
-        case Value.JPair{key, +item, rest} AProps{+exact}:
+            shape(1n+less, rest, AMembers{})}
+        case Value.JPair{key, +item, rest} AProps{}:
           prop.put(prop.of(item), key, item,
-            got => shape(less, got, ASchema{exact}),
-            shape(1n+less, rest, AProps{exact}))
-        case Value.JBind{src, +n, +item, rest} AProps{+exact}:
+            got => shape(less, got, ASchema{}),
+            shape(1n+less, rest, AProps{}))
+        case Value.JBind{src, +n, +item, rest} AProps{}:
           prop.put(prop.of(item), Value.span.str(src, n, U32.is_zero(n)), item,
-            got => shape(less, got, ASchema{exact}),
-            shape(1n+less, rest, AProps{exact}))
+            got => shape(less, got, ASchema{}),
+            shape(1n+less, rest, AProps{}))
         case Value.JCons{item, rest} AList{}:
-          Value.JCons{shape(less, item, ASchema{True{}}),
+          Value.JCons{shape(less, item, ASchema{}),
             shape(1n+less, rest, AList{})}
-        case _other AProps{_exact}:
+        case _other AProps{}:
           Value.JNil{}
         case other _read:
           other
@@ -769,7 +748,7 @@ def nesting() -> Nat:
 
 # a Schema Object as the JSON Schema of an input
 def schema(val: Value.Json) -> Value.Json:
-  shape(nesting(), val, ASchema{False{}})
+  shape(nesting(), val, ASchema{})
 
 # --- names (Operation Object operationId) ---
 
