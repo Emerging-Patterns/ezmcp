@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.18.0...v0.19.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** ezhttp 0.61.0, which reads a request's headers in one pass ([#67](https://github.com/Emerging-Patterns/ezmcp/issues/67)) ([7f85a54](https://github.com/Emerging-Patterns/ezmcp/commit/7f85a54c3062b9298cc86bc6c089917f139cc455))
+
 ## [0.18.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.17.0...v0.18.0) (2026-12-31)
 
 
