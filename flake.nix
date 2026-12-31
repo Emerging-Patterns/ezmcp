@@ -28,6 +28,19 @@
           bolt = ez.toolPackage { name = "bolt"; src = self; inherit bend; wrapFlags = ez.rtsFlags bend [ "--gpu" "off" ]; };
           bend-cc = ez.bend-cc;
           llvm = pkgs.llvmPackages_19;
+          # the MCP conformance suite, built from its own lock file: the check
+          # that runs it needs no network
+          suite = pkgs.buildNpmPackage {
+            pname = "mcp-conformance";
+            version = "0.2.0";
+            src = pkgs.fetchFromGitHub {
+              owner = "modelcontextprotocol";
+              repo = "conformance";
+              rev = "v0.2.0";
+              hash = "sha256-d83EwPiDPfO3r15Dp+faK1+wGvs6FEPFW+CRW+jSc98=";
+            };
+            npmDepsHash = "sha256-cCvRvZbbIJ9WufwGeCwfPK8P35KVSTaz5G+Aina2f1I=";
+          };
         in {
           packages = {
             inherit bend bend-cc;
@@ -194,6 +207,26 @@
               echo "$ses" | has -x 'initialized accepted: True' || exit 1
               echo "$ses" | has -F 'got 3 {"content":[{"type":"text","text":"{\"sum\":11}"}]' || exit 1
               kill $demo
+              touch $out
+            '';
+            # examples/conformance against the suite's server scenarios, at the
+            # revision ezmcp speaks. The check fails on a failure that
+            # tests/conformance-expected.yml does not list, and on a listed
+            # scenario that passes.
+            conformance = pkgs.runCommand "ezmcp-conformance" {
+              nativeBuildInputs = [ bend llvm.clang pkgs.curl suite ];
+              BEND_LIB = ez.bendLib ./ez.lock.toml;
+              BEND_NO_TELEMETRY = "1";
+            } ''
+              export HOME=$TMPDIR
+              cp -r ${self} src; chmod -R u+w src; cd src/examples/conformance
+              bend main.bend -o conformance
+              ./conformance 18795 &
+              server=$!
+              for i in $(seq 50); do curl -s -o /dev/null http://127.0.0.1:18795/ && break; sleep 0.1; done
+              conformance server --url http://127.0.0.1:18795/mcp --spec-version 2025-11-25 \
+                --expected-failures ${./tests/conformance-expected.yml}
+              kill $server
               touch $out
             '';
             lint = ez.mkLint { src = self; };
