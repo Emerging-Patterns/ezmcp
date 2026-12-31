@@ -40,7 +40,7 @@
 # laws/WithServesGetOctetsAndContext.bend); serves each connection on its
 # own fork, at most `max` at once, 0 for no limit (trusted in ezhttp's
 # src/server.bend); finds a header case-insensitively (ezhttp's
-# laws/FieldLookupIgnoresCase.bend); POSTs with a timeout (ezhttp's
+# laws/FieldNamesIgnoreCase.bend); POSTs with a timeout (ezhttp's
 # laws/DeadlineIsTimeout.bend, trusted in its src/client.bend); and
 # `body_text` decodes a response's body as UTF-8 (ezhttp's
 # laws/OctetsDecodeAsUtf8.bend). Its socket effects
@@ -48,12 +48,12 @@
 # requests (it issues no session), so connections served at once share only
 # the context, which nothing changes.
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
-import ezhttp@0.39.0.0/main.bend as Ez
-import ezhttp@0.39.0.0/src/http.bend as Http
-import ezhttp@0.39.0.0/src/client.bend as EzClient
-import ezhttp@0.39.0.0/src/server.bend as EzServer
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
+import ezhttp@0.59.0.0/main.bend as Ez
+import ezhttp@0.59.0.0/src/http.bend as Http
+import ezhttp@0.59.0.0/src/client.bend as EzClient
+import ezhttp@0.59.0.0/src/server.bend as EzServer
 import ./rpc.bend as Rpc
 import ./server.bend as Server
 import ./web.bend as Web

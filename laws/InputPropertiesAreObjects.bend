@@ -11,8 +11,8 @@
 # `application/json` body without one is any JSON, sent as JSON
 # (openapi-mcp-generator types it as a string)
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
 import ../src/openapi.bend as Openapi
 
 # whether every member's value is an object

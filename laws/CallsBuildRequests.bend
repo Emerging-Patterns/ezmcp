@@ -25,11 +25,11 @@
 # there and not null: its JSON for `application/json`, else a string as
 # itself. A path that still holds a `{` is `Unfilled`
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
-import ezhttp@0.39.0.0/src/http.bend as Http
-import ezhttp@0.39.0.0/src/pct.bend as Pct
-import ezhttp@0.39.0.0/src/qs.bend as Qs
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
+import ezhttp@0.59.0.0/src/http.bend as Http
+import ezhttp@0.59.0.0/src/pct.bend as Pct
+import ezhttp@0.59.0.0/src/qs.bend as Qs
 import ../src/openapi.bend as Openapi
 
 # LAW: a call is its parameters put in the request, and its body
