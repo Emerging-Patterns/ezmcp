@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.21.0...v0.22.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** ezhttp 0.62.0, which spends less on each reply ([#73](https://github.com/Emerging-Patterns/ezmcp/issues/73)) ([8631671](https://github.com/Emerging-Patterns/ezmcp/commit/863167127f3e2750a5ea486fc98b7432e76878c0))
+
 ## [0.21.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.20.0...v0.21.0) (2026-12-31)
 
 
