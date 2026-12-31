@@ -13,7 +13,7 @@
 import Base
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
-import ezhttp@0.61.0.0/src/http.bend as Http
+import ezhttp@0.62.0.0/src/http.bend as Http
 import ../../main.bend as Mcp
 import ../../src/server.bend as Server
 import ../../src/rpc.bend as Rpc

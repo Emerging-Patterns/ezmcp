@@ -2,7 +2,7 @@
 import Base
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
-import ezhttp@0.61.0.0/src/qs.bend as Qs
+import ezhttp@0.62.0.0/src/qs.bend as Qs
 import ../src/openapi.bend as Openapi
 import ../laws/LocalRefsResolved.bend as Laws
 
