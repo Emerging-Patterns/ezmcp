@@ -301,11 +301,14 @@ def http.serve_from(
 # --- OpenAPI ---
 #
 # An OpenAPI 3.0 or 3.1 document as a tool table, one tool for each
-# operation, and a tool call as the HTTP request it stands for. Build the
-# server with `server(...)` of each op's `openapi.tool` once the document
-# is read, and serve it with `http.serve_forever_from`; in the runner,
-# `openapi.check` the arguments (refuse.params when they do not fit), then
-# send `openapi.call`'s request with ezhttp.
+# operation, and a tool call as the HTTP request it stands for. Once the
+# document is read, `openapi.server` is its server, served with
+# `http.serve_forever_from`, and the runner is `openapi.run` of the
+# document's `openapi.ops` and a `send` of your own, which makes the request
+# (with ezhttp's client, or by a call of your own routes). `openapi.tool`,
+# `openapi.check` and `openapi.call` are the steps of the two, for a server
+# or a runner that does more.
+#
 
 # every operation of an OpenAPI document (a JSON value), in the order of
 # its paths, each path's in the order get, put, post, delete, options,
@@ -314,6 +317,26 @@ def http.serve_from(
 # operations with one name
 def openapi.ops(doc: Value.Json) -> List<&2, Openapi.Op>:
   Openapi.ops(doc)
+
+# the server of a document: its name and version are the document's title and
+# version ("" for one it does not give), and it has each operation's tool
+def openapi.server(doc: Value.Json, instructions: String) -> Server.Server:
+  Openapi.server(doc, instructions)
+
+# one call of a tool of these operations: the arguments are checked, the
+# request is made and handed to `send` (method, target, header fields, body,
+# "" for no body), and its reply is the answer: a status from 200 to 299 a
+# tool result, structured when the body is a JSON object, any other status a
+# failed result of the body's text, a torn reply -32603. A name no operation
+# has, arguments that do not fit and a path they do not fill are refused with
+# -32602, and `send` is not called
+def openapi.run(
+  ops: List<&2, Openapi.Op>,
+  name: String,
+  args: Value.Json,
+  send: String -> String -> List<&2, Http.Header> -> String -> IO(Http.Reply)
+) -> IO(Rpc.Out):
+  Openapi.run(ops, name, args, send)
 
 # an operation's tool: its name, description and input schema
 def openapi.tool(op: Openapi.Op) -> Server.ToolSpec:

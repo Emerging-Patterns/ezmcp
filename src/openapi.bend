@@ -1,20 +1,21 @@
 # ezmcp/src/openapi: an OpenAPI 3.0 or 3.1 document as an MCP tool table,
-# and a tool call as the HTTP request it stands for, with no IO. Every
-# operation of the document's paths is one tool: its name is the
+# and a tool call as the HTTP request it stands for, with no IO of its own.
+# Every operation of the document's paths is one tool: its name is the
 # operation's id, its arguments are the operation's parameters by name and
 # its request body as `requestBody`. A call's arguments are checked against
 # the tool's input schema, then filled into the path template, the query
 # string and the header fields. The caller reads the document and sends the
-# request. Where the specifications leave a choice open, the choice is
-# openapi-mcp-generator's (v4), so a server it generated keeps its tools.
-# The OpenAPI guarantees under laws/ (laws/OperationsFromPaths.bend first)
-# state what is guaranteed.
+# request: `run` is the steps of a call around the caller's `send`. Where the
+# specifications leave a choice open, the choice is openapi-mcp-generator's
+# (v4), so a server it generated keeps its tools. The OpenAPI guarantees under
+# laws/ (laws/OperationsFromPaths.bend first) state what is guaranteed.
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ezhttp@0.59.0.0/src/http.bend as Http
 import ezhttp@0.59.0.0/src/pct.bend as Pct
 import ezhttp@0.59.0.0/src/qs.bend as Qs
+import ./rpc.bend as Rpc
 import ./server.bend as Server
 
 # where a parameter goes (Parameter Object `in`); InNone for a location
@@ -1837,3 +1838,131 @@ def check(oper: Op, +args: Value.Json) -> Maybe<&2, String>:
     case Op{name, description, +input, method, path, params, media}:
       check.of(name, first(missing(Json.items(Json.get(input, "required")),
         args), bad(members(Json.get(input, "properties")), args)))
+
+# --- a server of a document ---
+
+# each operation's tool, in order
+def tools(opers: List<&2, Op>) -> List<&2, Server.ToolSpec>:
+  match opers:
+    case []:
+      []
+    case one <> rest:
+      tool(one) <> tools(rest)
+
+# the server of a document: named by its title and version, with a tool for
+# each of its operations
+def server(+doc: Value.Json, instructions: String) -> Server.Server:
+  +info = Json.get(doc, "info")
+  Server.Server{str.at(info, "title"), str.at(info, "version"), instructions,
+    tools(ops(doc))}
+
+# --- running a call ---
+
+# what a tool call comes to: an answer with nothing sent, or a request to send
+type Plan is Data:
+  Refused{out: Rpc.Out}
+  Ask{method: String, target: String, headers: List<&2, Http.Header>,
+    body: String}
+
+def find.at(hit: Bool, one: Op, later: Maybe<&2, Op>) -> Maybe<&2, Op>:
+  match hit:
+    case True{}:
+      Some{one}
+    case False{}:
+      later
+
+# the first operation whose tool has this name
+def find(opers: List<&2, Op>, +wanted: String) -> Maybe<&2, Op>:
+  match opers:
+    case []:
+      None{}
+    case +one <> rest:
+      find.at(String.eq(name(one), wanted), one, find(rest, wanted))
+
+# a call refused for its parameters
+def plan.refused(why: String) -> Plan:
+  Refused{Rpc.Err{Rpc.InvalidParams{}, why}}
+
+# the request built, unless its path could not be filled
+def plan.send(got: Call) -> Plan:
+  match got:
+    case Send{method, target, headers, body}:
+      Ask{method, target, headers, Maybe.default(&2, String, body, "")}
+    case Unfilled{path}:
+      plan.refused("No value for a parameter of " ++ path)
+
+def plan.checked(oper: Op, args: Value.Json, wrong: Maybe<&2, String>) -> Plan:
+  match wrong:
+    case Some{why}:
+      plan.refused(why)
+    case None{}:
+      plan.send(call(oper, args))
+
+def plan.found(wanted: String, +args: Value.Json, got: Maybe<&2, Op>) -> Plan:
+  match got:
+    case None{}:
+      plan.refused("Unknown tool: " ++ wanted)
+    case Some{+oper}:
+      plan.checked(oper, args, check(oper, args))
+
+# what a call of the tool `wanted` with these arguments comes to
+def plan(opers: List<&2, Op>, +wanted: String, args: Value.Json) -> Plan:
+  plan.found(wanted, args, find(opers, wanted))
+
+# whether a status is one of success, 200 to 299
+def success(+status: U32) -> Bool:
+  Bool.and(U32.is_le(200, status), U32.is_lt(status, 300))
+
+# the tool result of a successful body that is JSON
+def outcome.json(body: String, is_obj: Bool, val: Value.Json) -> Value.Json:
+  match is_obj:
+    case True{}:
+      Server.structured(val, False{})
+    case False{}:
+      Server.result([Server.text(body)], False{})
+
+# the tool result of a successful body
+def outcome.read(body: String, got: Maybe<&2, Value.Json>) -> Value.Json:
+  match got:
+    case None{}:
+      Server.result([Server.text(body)], False{})
+    case Some{+val}:
+      outcome.json(body, Json.is_obj(val), val)
+
+def outcome.body(ok: Bool, +body: String) -> Value.Json:
+  match ok:
+    case True{}:
+      outcome.read(body, Json.parse(body))
+    case False{}:
+      Server.result([Server.text(body)], True{})
+
+# what the API's reply makes of the call
+def outcome(reply: Http.Reply) -> Rpc.Out:
+  match reply:
+    case Http.Torn{why}:
+      Rpc.Err{Rpc.InternalError{}, why}
+    case Http.Reply{status, _headers, body}:
+      Rpc.Ok{outcome.body(success(status), body)}
+
+# does what is planned: the refusal, or the request sent with `send` and its
+# reply made the call's answer
+def run.on(
+  got: Plan,
+  send: String -> String -> List<&2, Http.Header> -> String -> IO(Http.Reply)
+) -> IO(Rpc.Out):
+  match got:
+    case Refused{out}:
+      IO.pure(Rpc.Out, out)
+    case Ask{method, target, headers, body}:
+      IO.bind(Http.Reply, Rpc.Out, send(method, target, headers, body),
+        reply => IO.pure(Rpc.Out, outcome(reply)))
+
+# one call of a tool made of these operations, its request sent with `send`
+# (method, target, header fields, body; "" for no body)
+def run(
+  opers: List<&2, Op>,
+  wanted: String,
+  args: Value.Json,
+  send: String -> String -> List<&2, Http.Header> -> String -> IO(Http.Reply)
+) -> IO(Rpc.Out):
+  run.on(plan(opers, wanted, args), send)

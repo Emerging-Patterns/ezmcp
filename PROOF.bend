@@ -9,7 +9,9 @@ import ./proofs/BadToolArgumentsRefused.bend as PBadToolArgumentsRefused
 import ./proofs/BatchPostsAnswered.bend as PBatchPostsAnswered
 import ./proofs/BatchesActInOrder.bend as PBatchesActInOrder
 import ./proofs/BlankLinesGetNothing.bend as PBlankLinesGetNothing
+import ./proofs/CallRepliesBecomeResults.bend as PCallRepliesBecomeResults
 import ./proofs/CallsBuildRequests.bend as PCallsBuildRequests
+import ./proofs/CallsSendOnlyWhatFits.bend as PCallsSendOnlyWhatFits
 import ./proofs/CapabilitiesFromToolTable.bend as PCapabilitiesFromToolTable
 import ./proofs/ClientInitializesWithLatest.bend as PClientInitializesWithLatest
 import ./proofs/ClientPostHeaders.bend as PClientPostHeaders
@@ -50,6 +52,7 @@ import ./proofs/ReservedHeadersIgnored.bend as PReservedHeadersIgnored
 import ./proofs/ResponsesGetNoReply.bend as PResponsesGetNoReply
 import ./proofs/RevisionFromVersionHeader.bend as PRevisionFromVersionHeader
 import ./proofs/SchemasMappedToJsonSchema.bend as PSchemasMappedToJsonSchema
+import ./proofs/ServersFromDocuments.bend as PServersFromDocuments
 import ./proofs/StreamKeepsNegotiatedRevision.bend as PStreamKeepsNegotiatedRevision
 import ./proofs/StructuredResultsCarryText.bend as PStructuredResultsCarryText
 import ./proofs/ToolNamesFromOperations.bend as PToolNamesFromOperations

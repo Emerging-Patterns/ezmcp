@@ -55,14 +55,28 @@ Mcp.http.serve_forever_from(~Api, ~api.srv, ~run, ~"/mcp", ~[], api,
 
 ## OpenAPI adapter
 
-`src/openapi.bend` turns an OpenAPI 3.0/3.1 JSON document into MCP tools and converts tool calls into HTTP requests:
+`src/openapi.bend` turns an OpenAPI 3.0/3.1 JSON document into MCP tools and converts tool calls into HTTP requests. Two functions are a whole server of a document:
 
 ```bend
-ops : List<Openapi.Op> = Mcp.openapi.ops(doc)
-srv = Mcp.server("pets", "1.0.0", "", tools(ops))  # openapi.tool of each
+srv : Server.Server = Mcp.openapi.server(doc, "")   # name and version from its info, a tool per operation
+ops : List<&2, Openapi.Op> = Mcp.openapi.ops(doc)
+
+def run(ops: List<&2, Openapi.Op>, name: String, args: Value.Json) -> IO(Rpc.Out):
+  Mcp.openapi.run(ops, name, args, send)
 ```
 
-Use `openapi.check(op, args)` to validate arguments, `openapi.call(op, args)` to build `Send{method, target, headers, body}` (or `Unfilled{path}`), and `openapi.renamed(op, name)` to rename tools. See `examples/openapi/`.
+`send` is yours: `String -> String -> List<&2, Http.Header> -> String -> IO(Http.Reply)`, the method, target, header fields and body (`""` for none) of the request, sent with ezhttp's client or answered by your own routes. `openapi.run` answers by the reply:
+
+| The reply | The call's answer |
+| :--- | :--- |
+| status 200 to 299, a JSON object | a tool result with `structuredContent` |
+| status 200 to 299, anything else | a tool result of the body's text |
+| any other status | a failed result (`isError: true`) of the body's text |
+| torn | `-32603` |
+
+An unknown name, arguments that do not fit the input schema and a path they do not fill are refused with `-32602`, and `send` is not called.
+
+For more than that, use the steps: `openapi.tool(op)`, `openapi.check(op, args)`, `openapi.call(op, args)`, which builds `Send{method, target, headers, body}` (or `Unfilled{path}`), and `openapi.renamed(op, name)`. See `examples/openapi/`.
 
 ## Client
 

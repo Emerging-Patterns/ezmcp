@@ -79,7 +79,9 @@ import ./laws/BadToolArgumentsRefused.bend as BadToolArgumentsRefused
 import ./laws/BatchPostsAnswered.bend as BatchPostsAnswered
 import ./laws/BatchesActInOrder.bend as BatchesActInOrder
 import ./laws/BlankLinesGetNothing.bend as BlankLinesGetNothing
+import ./laws/CallRepliesBecomeResults.bend as CallRepliesBecomeResults
 import ./laws/CallsBuildRequests.bend as CallsBuildRequests
+import ./laws/CallsSendOnlyWhatFits.bend as CallsSendOnlyWhatFits
 import ./laws/CapabilitiesFromToolTable.bend as CapabilitiesFromToolTable
 import ./laws/ClientInitializesWithLatest.bend as ClientInitializesWithLatest
 import ./laws/ClientPostHeaders.bend as ClientPostHeaders
@@ -118,6 +120,7 @@ import ./laws/RequestsCarryValidId.bend as RequestsCarryValidId
 import ./laws/ResponsesGetNoReply.bend as ResponsesGetNoReply
 import ./laws/RevisionFromVersionHeader.bend as RevisionFromVersionHeader
 import ./laws/SchemasMappedToJsonSchema.bend as SchemasMappedToJsonSchema
+import ./laws/ServersFromDocuments.bend as ServersFromDocuments
 import ./laws/StreamKeepsNegotiatedRevision.bend as StreamKeepsNegotiatedRevision
 import ./laws/StructuredResultsCarryText.bend as StructuredResultsCarryText
 import ./laws/ToolNamesFromOperations.bend as ToolNamesFromOperations
