@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.16.0...v0.17.0) (2026-12-31)
+
+
+### Features
+
+* a server of an OpenAPI document and the run of its tool calls ([#61](https://github.com/Emerging-Patterns/ezmcp/issues/61)) ([a424083](https://github.com/Emerging-Patterns/ezmcp/commit/a4240833956627adde01341f383901f48ff0601e))
+
+
+### Bug Fixes
+
+* an OpenAPI integer is told to the model as integer ([#63](https://github.com/Emerging-Patterns/ezmcp/issues/63)) ([6b38a70](https://github.com/Emerging-Patterns/ezmcp/commit/6b38a702fc224a5f4e172466c662622272ad6577))
+
 ## [0.16.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.15.0...v0.16.0) (2026-12-30)
 
 
