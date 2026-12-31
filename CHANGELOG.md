@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.20.0...v0.21.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** ezjson 1.15.0, which prints a value nested however deep ([#71](https://github.com/Emerging-Patterns/ezmcp/issues/71)) ([6f436bd](https://github.com/Emerging-Patterns/ezmcp/commit/6f436bda5e5bb59ac38558f2749970bcf57937c2))
+
 ## [0.20.0](https://github.com/Emerging-Patterns/ezmcp/compare/v0.19.0...v0.20.0) (2026-12-31)
 
 
