@@ -230,6 +230,7 @@
               touch $out
             '';
             lint = ez.mkLint { src = self; };
+            docs = ez.mkDocCheck { src = self; };
           };
 
           devShells.default = ez.mkShell {

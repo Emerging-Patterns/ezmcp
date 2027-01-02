@@ -35,17 +35,62 @@
 
 Pass runtime values (env vars, CLI args, base URLs) using `_with` variants (taking `(host, port)` as a pair and `max` concurrency):
 
+<!--- group doccmd[all]: start -->
+
+<!--- invisible-code-block: bend
+import Base
+import ezmcp@X.Y.Z.0/main.bend as Mcp
+import ezmcp@X.Y.Z.0/src/rpc.bend as Rpc
+import ezmcp@X.Y.Z.0/src/server.bend as Server
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
+
+def srv() -> Server.Server:
+  Mcp.server("greeter", "0.1.0", "", [])
+
+def run(base: String, _tool: String, _args: Value.Json) -> IO(Rpc.Out):
+  IO.pure(Rpc.Out, Mcp.ok(Mcp.result.text(base)))
+-->
+
 ```bend
-Mcp.http.serve_forever_with(~String, ~run, ~srv(), ~"/mcp", ~[],
-  base, ("127.0.0.1", 8000), 0)
+@unsafe def serve(base: String) -> IO(Unit):
+  Mcp.http.serve_forever_with(~String, ~run, ~srv(), ~"/mcp", ~[],
+    base, ("127.0.0.1", 8000), 0)
 ```
+
+<!--- group doccmd[all]: end -->
 
 If the tool table itself is loaded at startup, use `_from`:
 
+<!--- group doccmd[all]: start -->
+
+<!--- invisible-code-block: bend
+import Base
+import ezmcp@X.Y.Z.0/main.bend as Mcp
+import ezmcp@X.Y.Z.0/src/rpc.bend as Rpc
+import ezmcp@X.Y.Z.0/src/server.bend as Server
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
+
+type Api is Data:
+  Api{title: String}
+
+def api.srv(api: Api) -> Server.Server:
+  Api{title} = api
+  Mcp.server(title, "0.1.0", "", [])
+
+def run(api: Api, _tool: String, _args: Value.Json) -> IO(Rpc.Out):
+  Api{title} = api
+  IO.pure(Rpc.Out, Mcp.ok(Mcp.result.text(title)))
+-->
+
 ```bend
-Mcp.http.serve_forever_from(~Api, ~api.srv, ~run, ~"/mcp", ~[], api,
-  ("0.0.0.0", 3000), 0)
+@unsafe def serve(api: Api) -> IO(Unit):
+  Mcp.http.serve_forever_from(~Api, ~api.srv, ~run, ~"/mcp", ~[], api,
+    ("0.0.0.0", 3000), 0)
 ```
+
+<!--- group doccmd[all]: end -->
 
 ### Protocol revisions & security
 
@@ -57,13 +102,40 @@ Mcp.http.serve_forever_from(~Api, ~api.srv, ~run, ~"/mcp", ~[], api,
 
 `src/openapi.bend` turns an OpenAPI 3.0/3.1 JSON document into MCP tools and converts tool calls into HTTP requests. Two functions are a whole server of a document:
 
+<!--- group doccmd[all]: start -->
+
+<!--- invisible-code-block: bend
+import Base
+import ezmcp@X.Y.Z.0/main.bend as Mcp
+import ezmcp@X.Y.Z.0/src/rpc.bend as Rpc
+import ezmcp@X.Y.Z.0/src/server.bend as Server
+import ezmcp@X.Y.Z.0/src/openapi.bend as Openapi
+import ezhttp@0.62.0.0/src/http.bend as Http
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
+
+def send(
+  _method: String,
+  _target: String,
+  _headers: List<&2, Http.Header>,
+  _body: String
+) -> IO(Http.Reply):
+  IO.pure(Http.Reply, Http.Reply{200, [], "{}"})
+-->
+
 ```bend
-srv : Server.Server = Mcp.openapi.server(doc, "")   # name and version from its info, a tool per operation
-ops : List<&2, Openapi.Op> = Mcp.openapi.ops(doc)
+# name and version from its info, a tool per operation
+def srv(doc: Value.Json) -> Server.Server:
+  Mcp.openapi.server(doc, "")
+
+def ops(doc: Value.Json) -> List<&2, Openapi.Op>:
+  Mcp.openapi.ops(doc)
 
 def run(ops: List<&2, Openapi.Op>, name: String, args: Value.Json) -> IO(Rpc.Out):
   Mcp.openapi.run(ops, name, args, send)
 ```
+
+<!--- group doccmd[all]: end -->
 
 `send` is yours: `String -> String -> List<&2, Http.Header> -> String -> IO(Http.Reply)`, the method, target, header fields and body (`""` for none) of the request, sent with ezhttp's client or answered by your own routes. `openapi.run` answers by the reply:
 
@@ -80,10 +152,24 @@ For more than that, use the steps: `openapi.tool(op)`, `openapi.check(op, args)`
 
 ## Client
 
+<!--- group doccmd[all]: start -->
+
+<!--- invisible-code-block: bend
+import Base
+import ezmcp@X.Y.Z.0/main.bend as Mcp
+import ezmcp@X.Y.Z.0/src/rpc.bend as Rpc
+import ezmcp@X.Y.Z.0/src/server.bend as Server
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
+-->
+
 ```bend
-reply : Rpc.Reply <- Mcp.client.ask(url, "", 30000,
-  Mcp.client.initialize(Json.num("1"), "my-client", "0.1.0"))
+def hello(url: String) -> IO(Rpc.Reply):
+  Mcp.client.ask(url, "", 30000,
+    Mcp.client.initialize(Json.num("1"), "my-client", "0.1.0"))
 ```
+
+<!--- group doccmd[all]: end -->
 
 - `client.ask(url, version, timeout_ms, msg)` returns `Rpc.Got{id, result}`, `Rpc.Refused{id, code, message}`, or `Rpc.Unread{why}` (handles JSON and SSE replies).
 - `client.tell` sends notifications.

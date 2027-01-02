@@ -21,21 +21,47 @@
         "type": "github"
       }
     },
+    "doccmd": {
+      "inputs": {
+        "nixpkgs": [
+          "ez",
+          "nixpkgs"
+        ],
+        "pyproject-build-systems": "pyproject-build-systems",
+        "pyproject-nix": "pyproject-nix",
+        "uv2nix": "uv2nix"
+      },
+      "locked": {
+        "lastModified": 1797256127,
+        "narHash": "sha256-pX3GJQkjYj7Uoo4xVaF3KXGithWaehajdWi8hGUtQ+M=",
+        "owner": "adamtheturtle",
+        "repo": "doccmd",
+        "rev": "e8ab0f18886304f0475d610c600a230b9ecf8271",
+        "type": "github"
+      },
+      "original": {
+        "owner": "adamtheturtle",
+        "ref": "2026.12.14",
+        "repo": "doccmd",
+        "type": "github"
+      }
+    },
     "ez": {
       "inputs": {
         "bend": [
           "bend"
         ],
+        "doccmd": "doccmd",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1798614979,
-        "narHash": "sha256-AG2ptkDm3E2YSJs41jvfOgNoZ3eX4u6HaSt8UJy/z8w=",
+        "lastModified": 1798921117,
+        "narHash": "sha256-gIHCPdtfd4Kl766solGu4Y0VnyXVzjFe4lgd6/2q6Ik=",
         "owner": "Emerging-Patterns",
         "repo": "ez",
-        "rev": "403b63757f1bfa64f1d614f9412c1a86cfedbc6e",
+        "rev": "8d10b52090d71e89a41fe33394138b5cd8cdb974",
         "type": "github"
       },
       "original": {
@@ -60,11 +86,92 @@
         "type": "github"
       }
     },
+    "pyproject-build-systems": {
+      "inputs": {
+        "nixpkgs": [
+          "ez",
+          "doccmd",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "ez",
+          "doccmd",
+          "pyproject-nix"
+        ],
+        "uv2nix": [
+          "ez",
+          "doccmd",
+          "uv2nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1763662255,
+        "narHash": "sha256-4bocaOyLa3AfiS8KrWjZQYu+IAta05u3gYZzZ6zXbT0=",
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "rev": "042904167604c681a090c07eb6967b4dd4dae88c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "type": "github"
+      }
+    },
+    "pyproject-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "ez",
+          "doccmd",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1768984832,
+        "narHash": "sha256-Q/5ICDALWlG+MbfLoghvXb3K9S0jqGt0mj8Y8RN+60k=",
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "rev": "c372512cad744dbdeb65dba864376a0a5ab339a7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "bend": "bend",
         "ez": "ez",
         "nixpkgs": "nixpkgs"
+      }
+    },
+    "uv2nix": {
+      "inputs": {
+        "nixpkgs": [
+          "ez",
+          "doccmd",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "ez",
+          "doccmd",
+          "pyproject-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1768526251,
+        "narHash": "sha256-uT0ICn7tknFtdOP7zhkgOkusq38EcttqUCS5Ho7nIvc=",
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "rev": "1b8f4d4c874f909de24639142c1141c84119b0f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "type": "github"
       }
     }
   },
